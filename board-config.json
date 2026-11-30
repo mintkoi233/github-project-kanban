@@ -138,6 +138,7 @@
     {"repo": "tasks", "path": "README.md", "template": "templates/tasks-README.md"},
     {"repo": "tasks", "path": "AGENTS.md", "template": "templates/tasks-AGENTS.md"},
     {"repo": "tasks", "path": "CLAUDE.md", "template": "templates/tasks-CLAUDE.md"},
+    {"repo": "tasks", "path": "skills/kanban-progress/SKILL.md", "template": "templates/skill/kanban-progress/SKILL.md"},
     {"repo": "tasks", "path": "docs/kanban-guide.pdf", "source": "guide/kanban-guide.pdf"},
     {"repo": ".github-private", "path": "profile/README.md", "template": "templates/org-profile-README.md"}
   ],

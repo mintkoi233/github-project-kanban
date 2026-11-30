@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        建議從所屬專案的頁面按「Create sub-issue」開，會自動掛在專案底下。送出後在右側填好「組別（跟所屬專案一樣）、優先級、開始日、截止日」。
+        請從所屬專案或任務的頁面按「Create sub-issue」開，會自動掛在它底下。如果是從「New issue」開的，送出後到上層的頁面按「Create sub-issue」旁的箭頭（View more sub-issue options），選「Add existing issue」把它掛上去。送出後在右側填好「組別（跟所屬專案一樣）、優先級、開始日、截止日」。
   - type: textarea
     id: background
     attributes:

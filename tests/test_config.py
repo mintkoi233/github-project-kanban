@@ -393,12 +393,13 @@ def test_real_config_puts_the_ai_manual_files_right_after_the_tasks_readme():
     )
 
 
-def test_real_config_uploads_the_guide_pdf_right_after_the_tasks_claude_md():
-    """說明書 PDF 原樣放進 tasks 的 docs/（不經範本代入），接在 tasks 的 CLAUDE.md 後面、組織首頁前面。"""
+def test_real_config_puts_the_skill_and_then_the_guide_pdf_right_after_the_tasks_claude_md():
+    """skill 範本放進 tasks 的 skills/，說明書 PDF 原樣放進 tasks 的 docs/（不經範本代入）：依序接在 tasks 的 CLAUDE.md 後面、組織首頁前面。"""
     files = load_config(REAL_CONFIG).files
 
     index = files.index(FileSpec("tasks", "CLAUDE.md", "templates/tasks-CLAUDE.md"))
-    guide, after = files[index + 1 : index + 3]
+    skill, guide, after = files[index + 1 : index + 4]
+    assert skill == FileSpec("tasks", "skills/kanban-progress/SKILL.md", "templates/skill/kanban-progress/SKILL.md")
     assert (guide.repo, guide.path, guide.template) == ("tasks", "docs/kanban-guide.pdf", "")
     assert guide.source.endswith(".pdf") and (REAL_CONFIG.parent / guide.source).is_file()  # 來源檔真的在
     assert after == FileSpec(".github-private", "profile/README.md", "templates/org-profile-README.md")

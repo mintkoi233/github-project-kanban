@@ -153,8 +153,10 @@ HTML 的內容照使用者的團隊修改。說明書裡連到看板的網址寫
 
 這個資料夾的 `AGENTS.md`（你正在讀的這份）只管建置，程式不會把它放進 `tasks`。同事每天用的是另一份：
 
-- 程式會把 `templates/tasks-AGENTS.md` 與 `templates/tasks-CLAUDE.md` 填入組織名稱等設定之後，放進 `tasks` 這個 repo 的最上層，變成 `tasks/AGENTS.md` 與 `tasks/CLAUDE.md`。這份手冊寫了怎麼開工作項目、更新進度、改狀態、關閉與取消，每一段附 `gh` 指令。
-- 同事的 AI 在 `tasks` 的資料夾裡工作時，會自動讀到它。不在那個資料夾時，靠 `tasks` 的 README「交給 AI」那一段的一句話：同事把它放進自己 AI 的個人設定（例：Claude Code 的 `~/.claude/CLAUDE.md`、Codex 的 `~/.codex/AGENTS.md`），AI 就會先用 `gh api repos/你的組織名稱/tasks/contents/AGENTS.md -H "Accept: application/vnd.github.raw"` 讀手冊，再動手。
+- 程式會把 `templates/tasks-AGENTS.md` 與 `templates/tasks-CLAUDE.md` 填入組織名稱等設定之後，放進 `tasks` 這個 repo 的最上層，變成 `tasks/AGENTS.md` 與 `tasks/CLAUDE.md`。這份手冊寫了怎麼開工作項目、更新進度、改狀態、關閉與取消，每一段附 `gh` 指令。程式也會把 `templates/skill/kanban-progress/SKILL.md` 放進 `tasks/skills/kanban-progress/SKILL.md`：這是同事要裝的 skill（放在同事電腦上的一份說明檔），只叫 AI 先讀這份手冊。
+- 同事的 AI 在 `tasks` 的資料夾裡工作時，會自動讀到它。不在那個資料夾時，靠 `tasks` 的 README「交給 AI」那一段，分兩種：
+  - 用 Claude Code 或 Codex 的同事，裝一次 skill `kanban-progress`，裝好之後開一個新的對話，AI 就會先讀手冊再動手。裝法有兩種，那一段都寫好了：方法一，先登入 `gh`（見下一點），再把那一段裡「方法一」底下的那一句話交給自己的 AI，請它代裝；方法二，自己從 `tasks` 下載 `skills/kanban-progress/SKILL.md`，放進 `~/.claude/skills/kanban-progress/`（Claude Code）或 `~/.codex/skills/kanban-progress/`（Codex）。
+  - 用其他 AI 工具的同事，把那一段的另一句話放進自己 AI 的個人設定（每個對話都會自動帶上的那份指示，各工具放的位置不同），AI 就會先用 `gh api repos/你的組織名稱/tasks/contents/AGENTS.md -H "Accept: application/vnd.github.raw"` 讀手冊，再動手。
 - 每位同事用自己的 GitHub 帳號登入 `gh`，權限要有 `repo`、`project`、`read:org`；少了 `project` 就跑 `gh auth refresh -s project`。不借用別人的登入，看板上才看得出是誰改的。這是同事自己平常的 gh 登入，跟建置用的專屬登入是兩回事。
-- 收尾時，把上面幾點跟使用者說明，請他把「交給 AI」那一句和說明書（`tasks` 裡的 `docs/kanban-guide.pdf`）轉給每位成員。
-- 想改手冊的規則（欄位、狀態、格式），改 `templates/tasks-AGENTS.md`，再用 `--update-files` 重跑，照規則 2 先試跑、先問使用者。手冊、`templates/tasks-README.md` 與說明書三處的說法要一致，`tests/test_guide.py` 會檢查其中一部分。
+- 收尾時，把上面幾點跟使用者說明，請他把「交給 AI」那一段（Claude Code、Codex 裝 skill 的方法，和其他 AI 工具用的那一句話）與說明書（`tasks` 裡的 `docs/kanban-guide.pdf`）轉給每位成員。
+- 想改手冊的規則（欄位、狀態、格式），改 `templates/tasks-AGENTS.md`，再用 `--update-files` 重跑，照規則 2 先試跑、先問使用者。手冊、`templates/tasks-README.md` 與說明書三處的說法要一致，`tests/test_guide.py` 會檢查其中一部分。skill 不要加自己的規則：它只叫 AI 先讀手冊，手冊是唯一的正本，`tests/test_skill.py` 會檢查 skill 的內文有沒有出現手冊的進度留言開頭、`### 近況` 標題與狀態名稱。

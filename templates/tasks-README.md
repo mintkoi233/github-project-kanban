@@ -1,6 +1,6 @@
 # 部門工作項目
 
-> 給 AI 的操作手冊：[AGENTS.md](AGENTS.md)。請自己的 AI 開工作項目、更新進度之前先讀這份；放進 AI 個人設定的一句話在下方「交給 AI」那一段。
+> 給 AI 的操作手冊：[AGENTS.md](AGENTS.md)。請自己的 AI 開工作項目、更新進度之前先讀這份；怎麼讓 AI 每次都先讀（Claude Code、Codex 裝 skill，其他 AI 工具放一句話進 AI 個人設定）在下方「交給 AI」那一段。
 >
 > 給人看的圖文使用說明：[{{project_title}} 使用說明（PDF）](docs/kanban-guide.pdf)。第一次使用先看這份，從怎麼看進度到怎麼讓 AI 幫你更新，都有圖和步驟。
 
@@ -29,10 +29,10 @@
 
 ## 新增工作項目
 
-1. 按上方的「Issues」，再按「New issue」，選一個表單：新增專案、新增任務、新增例行工作、新增子任務。
+1. 按上方的「Issues」，再按「New issue」，選一個表單：新增專案、新增任務、新增例行工作、新增子任務。子任務請從上層工作項目的頁面開（第 4 步）。
 2. 填好內文後送出，工作項目會自動放進看板，狀態是「待辦事項」。
-3. 在右側把「組別、優先級、開始日、截止日」填好，負責人填一位；「季度」填截止日所在的季（例：2026 Q4），在看板的欄位裡填。
-4. 專案要拆步驟：在專案頁按「Create sub-issue」開子任務，子任務的組別跟專案一樣。
+3. 在右側把「組別、優先級、開始日、截止日」填好（例行工作不用填開始日，截止日填這一期要交的日期），負責人填一位；「季度」填截止日所在的季（例：2026 Q4）：在右側「Projects」區塊、看板名稱底下按「Show more project fields」，季度就會出現，點它選一季。
+4. 專案要拆步驟：在專案頁的「Sub-issues」區塊按「Create sub-issue」開子任務，會自動掛在專案底下；子任務的組別跟專案一樣。已經從「New issue」開好的子任務，到專案頁按「Create sub-issue」旁的箭頭（View more sub-issue options），選「Add existing issue」把它掛上去。
 
 ## 交給 AI
 
@@ -40,7 +40,19 @@
 
 要能直接更新看板，AI 得能在你的電腦上執行指令（例：Claude Code、Codex），而且你已經用自己的帳號登入 GitHub CLI（`gh auth login`）。只能聊天的網頁版 AI 改不了看板的狀態與季度，可以請它照手冊的格式幫你擬好進度留言。
 
-AI 只有在這個工作項目庫的資料夾裡工作時，才會自動讀到 AGENTS.md。把下面這句放進你的 AI 個人設定（例：Claude Code 的 `~/.claude/CLAUDE.md`、Codex 的 `~/.codex/AGENTS.md`），在哪裡都會先讀：
+AI 只有在這個工作項目庫的資料夾裡工作時，才會自動讀到 AGENTS.md。要讓它在哪裡都先讀手冊：用 Claude Code 或 Codex，裝一次 skill（推薦）；用其他 AI 工具，把一句話放進 AI 的個人設定。
+
+**裝 skill（Claude Code、Codex）**：skill 是放在你電腦上的一份說明檔，裝好之後，你跟 AI 說「更新進度」「開工作項目」，它會先讀手冊再動手，不用每次提醒。下面兩種裝法選一種，裝好之後開一個新的對話。
+
+**方法一，請 AI 幫你裝**：把下面這句交給你的 AI。
+
+```
+請用 gh api repos/{{org}}/{{repo}}/contents/skills/kanban-progress/SKILL.md -H "Accept: application/vnd.github.raw" 讀出 GitHub 組織 {{org}} 的 {{repo}} 裡的 skills/kanban-progress/SKILL.md，再用你的寫檔工具以 UTF-8 存成 ~/.claude/skills/kanban-progress/SKILL.md（你是 Claude Code）或 ~/.codex/skills/kanban-progress/SKILL.md（你是 Codex）。不要用 PowerShell 的 > 轉存，中文會變亂碼。
+```
+
+**方法二，自己下載**：打開 [skills/kanban-progress/SKILL.md](https://github.com/{{org}}/{{repo}}/blob/main/skills/kanban-progress/SKILL.md)，按檔案上方的下載圖示（滑鼠移上去會顯示「Download raw file」），放到同樣的位置：Claude Code 放 `~/.claude/skills/kanban-progress/SKILL.md`，Codex 放 `~/.codex/skills/kanban-progress/SKILL.md`（`kanban-progress` 資料夾要自己建；`~` 代表你電腦的使用者資料夾）。
+
+**用其他 AI 工具**（不能裝 skill 的）：把下面這句放進你的 AI 個人設定（每個對話都會自動帶上的那份指示，各工具放的位置不同），在哪裡都會先讀：
 
 ```
 我在 GitHub 組織 {{org}} 的專案看板管理工作。要開工作項目、更新進度或改狀態之前，先用 gh api repos/{{org}}/{{repo}}/contents/AGENTS.md -H "Accept: application/vnd.github.raw" 讀操作手冊，照它做。
@@ -58,7 +70,7 @@ AI 只有在這個工作項目庫的資料夾裡工作時，才會自動讀到 A
 | 優先級 | 緊急／高／中／低（看板照這個順序排） | 是 |
 | 開始日 | 開始動手的日期 | 專案、任務、子任務 |
 | 截止日 | 要交付或完成的日期 | 是 |
-| 季度 | 截止日所在的季，例：2026 Q4（在看板的欄位裡填） | 是 |
+| 季度 | 截止日所在的季，例：2026 Q4（右側「Projects」區塊按「Show more project fields」） | 是 |
 | 近況 | 一句話：「MM/DD 做了什麼／接下來」，50 字內 | 開始以後 |
 | 子任務進度 | 子任務完成幾個，自動計算 | 自動 |
 | 背景目的 | 為什麼做、要達成什麼（內文） | 專案 |

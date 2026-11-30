@@ -44,7 +44,7 @@ python -X utf8 -m pytest tests -q
   - 部門層級 6 個：看板、列表、甘特圖、本季專案、兩週內到期、工作紀錄。
   - 各組看板 4 個：部門共同與三個組別，各一個。
   - 「我的」3 個：看板、列表、甘特圖。
-- `tasks` 裡的說明檔：README、給 AI 的 `AGENTS.md` 與 `CLAUDE.md`、四張新增工作項目的表單、圖文說明書 `docs/kanban-guide.pdf`。
+- `tasks` 裡的說明檔：README、給 AI 的 `AGENTS.md` 與 `CLAUDE.md`、讓成員的 AI 先讀手冊的 skill `skills/kanban-progress/SKILL.md`、四張新增工作項目的表單、圖文說明書 `docs/kanban-guide.pdf`。
 - 看板自己的簡短說明與 README。
 
 可以重跑：已經有的不重建，也不刪你的資料。唯一會刪東西的地方，是 `tasks` 裡 GitHub 預設附贈、而且沒有任何工作項目在用的標籤（bug、question 之類）。寫進 `tasks` 的檔案，作者用登入帳號的 GitHub noreply 信箱，不會露出你的個人 email。
@@ -167,7 +167,7 @@ $env:KANBAN_GH_CONFIG_DIR = "$HOME\.config\gh-board"
 python -X utf8 -m pytest tests/test_guide.py -q
 ```
 
-它會檢查說明書有沒有跟設定檔對上：每個分頁都提到、連到 AI 手冊的網址、AI 設定的那一句、網址都在你的組織底下。其他的測試是用範例名字寫的，改過名字之後會有一批變紅，這是預期的，可以不理它們。真正的檢查是下一步的試跑。
+它會檢查說明書有沒有跟設定檔對上：每個分頁都提到、連到 AI 手冊的網址、AI 設定的那一句與請 AI 裝 skill 的那一句、網址都在你的組織底下。其他的測試是用範例名字寫的，改過名字之後會有一批變紅，這是預期的，可以不理它們。真正的檢查是下一步的試跑。
 
 ### ⑤ 試跑
 
@@ -244,7 +244,10 @@ GitHub 網頁上看得到 PDF，但 PDF 裡的連結點不動（GitHub 的限制
 
 1. 每位成員要有自己的 GitHub 帳號（沒有的話免費註冊）。擁有者在組織的 People 頁面按「Invite member」，輸入對方的帳號名稱或 email，角色選 Member，對方接受邀請就加入了。
 2. 成員的 AI 照 `tasks` 裡的 `AGENTS.md` 做事：開工作項目、更新進度、改狀態，格式全團隊一致。這份手冊是程式從 [`templates/tasks-AGENTS.md`](templates/tasks-AGENTS.md) 放上去的。
-3. `tasks` 的 README 有一段「交給 AI」，裡面有一句話，請每位成員放進自己的 AI 個人設定（例：Claude Code 的 `~/.claude/CLAUDE.md`、Codex 的 `~/.codex/AGENTS.md`）。這樣 AI 在哪裡工作，都會先讀手冊。
+3. `tasks` 的 README 有一段「交給 AI」，教每位成員讓自己的 AI 每次都先讀手冊（AI 只有在 `tasks` 的資料夾裡工作時，才會自動讀到 `AGENTS.md`）：
+   - 用 Claude Code 或 Codex 的成員，裝一次 skill `kanban-progress`（放在自己電腦上的一份說明檔）。方法一：先照第 4 點登入 `gh`，再把那一段裡「方法一」底下的那一句話交給自己的 AI，請它代裝。方法二：自己從 `tasks` 下載 `skills/kanban-progress/SKILL.md`，放進 `~/.claude/skills/kanban-progress/`（Claude Code）或 `~/.codex/skills/kanban-progress/`（Codex）。兩種選一種，裝好之後開一個新的對話。
+   - 用其他 AI 工具的成員，把那一段裡的另一句話放進自己 AI 的個人設定（每個對話都會自動帶上的那份指示，各工具放的位置不同）。
+   - 這個 skill 是程式從 [`templates/skill/kanban-progress/SKILL.md`](templates/skill/kanban-progress/SKILL.md) 放進 `tasks` 的，位置是 `skills/kanban-progress/SKILL.md`。它只叫 AI 先讀 `AGENTS.md`，規則都留在手冊裡。
 4. 成員的 AI 要能在他的電腦上執行指令（例：Claude Code、Codex），而且他已經用自己的帳號登入 `gh`，權限要有 `repo`、`project`、`read:org`；少了 `project` 就跑 `gh auth refresh -s project`。成員用的是自己平常的 gh 登入，不是步驟 ③ 的專屬登入。
 5. 新成員第一次來，請他先看說明書（`tasks` 裡的 `docs/kanban-guide.pdf`）。組織首頁（`https://github.com/你的組織名稱`，登入後只有成員看得到）有每個分頁的入口。
 
@@ -265,7 +268,7 @@ AI 負責改設定檔與範本、跑測試、試跑、把報告用白話講給�
 | [`board-config.json`](board-config.json) | 設定檔：組織、看板、狀態、季度、標籤、13 個分頁、要放進 repo 的檔案 |
 | [`demo-data.json`](demo-data.json) | 範例工作項目的內容 |
 | [`kanban/`](kanban/) | 程式的零件，`kanban_setup.py` 與 `seed_demo.py` 共用 |
-| [`templates/`](templates/) | 會放進 GitHub 的說明檔範本：`tasks` 的 README、給同事的 AI 手冊（`tasks-AGENTS.md`、`tasks-CLAUDE.md`）、組織首頁、看板說明、四張新增工作項目的表單 |
+| [`templates/`](templates/) | 會放進 GitHub 的說明檔範本：`tasks` 的 README、給同事的 AI 手冊（`tasks-AGENTS.md`、`tasks-CLAUDE.md`）、讓同事的 AI 先讀手冊的 skill（`skill/kanban-progress/SKILL.md`）、組織首頁、看板說明、四張新增工作項目的表單 |
 | [`guide/`](guide/) | 給全團隊看的圖文說明書（`kanban-guide.html` 與 `kanban-guide.pdf`） |
 | [`tests/`](tests/) | 測試，用假的 GitHub，不會連到你的組織 |
 | [`LICENSE`](LICENSE) | 授權條款 |
