@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 看板使用說明
+    url: https://github.com/{{org}}/{{repo}}#readme
+    about: 欄位、狀態與各個看板怎麼用

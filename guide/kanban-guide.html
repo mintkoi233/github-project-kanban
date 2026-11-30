@@ -1,0 +1,1544 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="部門專案看板的使用說明：怎麼看進度、怎麼更新，以及怎麼讓自己的 AI 幫你更新">
+<link rel="icon" href="data:,">
+<title>GitHub Project Kanban Guide</title>
+<!--
+  font: Noto Sans TC (SIL Open Font License 1.1) through the font stack only, no font file shipped;
+        commands use Noto Sans Mono CJK TC (SIL Open Font License 1.1); fallbacks Microsoft JhengHei / PingFang TC / Consolas / Menlo are system fonts, referenced only.
+  the small caret beside a tab name is drawn as svg, so no fallback font is needed for it.
+  icons: Lucide (ISC License), inline SVG. Interface pictures are simplified drawings, not screenshots.
+  colours: the nine branch families of the architecture mind map; each chapter uses the family of the branch with the same topic.
+-->
+<style>
+:root {
+  color-scheme: light;
+  --font: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  --mono: "Noto Sans Mono CJK TC", "Consolas", "Menlo", monospace;
+
+  --paper: #ffffff;
+  --ink-1: #141414;
+  --ink-2: #262626;
+  --ink-3: #444444;
+  --ink-4: #5c5c5c;
+  --ink-5: #8a8a8a;
+
+  --rule: #9c9c9c;
+  --line-1: #c4c4c4;
+  --line-2: #d6d6d6;
+  --line-3: #e6e6e6;
+  --fill-1: #efefef;
+  --fill-2: #f6f6f6;
+
+  /* the nine branch families of the mind map (same values) */
+  --indigo-wash: #f4f5fe;  --indigo-tint: #e5e8fe;  --indigo-hover: #d9ddff;  --indigo-soft: #bfc4f8;  --indigo-link: #abb1f4;  --indigo-line: #8f94ed;  --indigo-deep: #49499b;
+  --magenta-wash: #fef2fb; --magenta-tint: #fce0f6; --magenta-hover: #f8d2f0; --magenta-soft: #e6b8dd; --magenta-link: #dca1d2; --magenta-line: #ce7ec1; --magenta-deep: #7d3474;
+  --sky-wash: #e9f9ff;     --sky-tint: #ccf1fe;     --sky-hover: #b6e9fc;     --sky-soft: #94d4eb;     --sky-link: #6dc5e3;     --sky-line: #0bafd7;     --sky-deep: #025c83;
+  --amber-wash: #fcf5e9;   --amber-tint: #f8e7cb;   --amber-hover: #f3ddb5;   --amber-soft: #e1c593;   --amber-link: #d6b26f;   --amber-line: #c6952c;   --amber-deep: #784902;
+  --coral-wash: #fef3f1;   --coral-tint: #fee2de;   --coral-hover: #fed4ce;   --coral-soft: #f4b8af;   --coral-link: #eea095;   --coral-line: #e47d70;   --coral-deep: #903129;
+  --blue-wash: #f0f7fe;    --blue-tint: #dbecff;    --blue-hover: #cae2fe;    --blue-soft: #a7cdf7;    --blue-link: #8bbcf3;    --blue-line: #5ea2ed;    --blue-deep: #08569a;
+  --orange-wash: #fff3ec;  --orange-tint: #ffe4d2;  --orange-hover: #fed7bd;  --orange-soft: #efbd9d;  --orange-link: #e7a77c;  --orange-line: #dc8748;  --orange-deep: #824103;
+  --purple-wash: #f8f3ff;  --purple-tint: #f0e3fe;  --purple-hover: #ead6fe;  --purple-soft: #d5bdee;  --purple-link: #c7a8e7;  --purple-line: #b488dd;  --purple-deep: #683d8d;
+  --pink-wash: #fff2f5;    --pink-tint: #fee1e8;    --pink-hover: #fed2de;    --pink-soft: #f1b6c7;    --pink-link: #ea9eb5;    --pink-line: #df7a9b;    --pink-deep: #8b2f52;
+
+  /* simplified GitHub interface colours, only inside the interface drawings */
+  --gh-fg: #1f2328;
+  --gh-muted: #59636e;
+  --gh-border: #d0d7de;
+  --gh-subtle: #f6f8fa;
+  --gh-ph: #e6eaef;
+  --gh-link: #0969da;
+  --gh-green: #1f883d;
+  --gh-sel: #fd8c73;
+
+  --gutter: clamp(16px, 3vw, 40px);
+}
+
+.br-indigo  { --c-wash: var(--indigo-wash);  --c-tint: var(--indigo-tint);  --c-hover: var(--indigo-hover);  --c-soft: var(--indigo-soft);  --c-link: var(--indigo-link);  --c-line: var(--indigo-line);  --c-deep: var(--indigo-deep); }
+.br-magenta { --c-wash: var(--magenta-wash); --c-tint: var(--magenta-tint); --c-hover: var(--magenta-hover); --c-soft: var(--magenta-soft); --c-link: var(--magenta-link); --c-line: var(--magenta-line); --c-deep: var(--magenta-deep); }
+.br-sky     { --c-wash: var(--sky-wash);     --c-tint: var(--sky-tint);     --c-hover: var(--sky-hover);     --c-soft: var(--sky-soft);     --c-link: var(--sky-link);     --c-line: var(--sky-line);     --c-deep: var(--sky-deep); }
+.br-amber   { --c-wash: var(--amber-wash);   --c-tint: var(--amber-tint);   --c-hover: var(--amber-hover);   --c-soft: var(--amber-soft);   --c-link: var(--amber-link);   --c-line: var(--amber-line);   --c-deep: var(--amber-deep); }
+.br-coral   { --c-wash: var(--coral-wash);   --c-tint: var(--coral-tint);   --c-hover: var(--coral-hover);   --c-soft: var(--coral-soft);   --c-link: var(--coral-link);   --c-line: var(--coral-line);   --c-deep: var(--coral-deep); }
+.br-blue    { --c-wash: var(--blue-wash);    --c-tint: var(--blue-tint);    --c-hover: var(--blue-hover);    --c-soft: var(--blue-soft);    --c-link: var(--blue-link);    --c-line: var(--blue-line);    --c-deep: var(--blue-deep); }
+.br-orange  { --c-wash: var(--orange-wash);  --c-tint: var(--orange-tint);  --c-hover: var(--orange-hover);  --c-soft: var(--orange-soft);  --c-link: var(--orange-link);  --c-line: var(--orange-line);  --c-deep: var(--orange-deep); }
+.br-purple  { --c-wash: var(--purple-wash);  --c-tint: var(--purple-tint);  --c-hover: var(--purple-hover);  --c-soft: var(--purple-soft);  --c-link: var(--purple-link);  --c-line: var(--purple-line);  --c-deep: var(--purple-deep); }
+.br-pink    { --c-wash: var(--pink-wash);    --c-tint: var(--pink-tint);    --c-hover: var(--pink-hover);    --c-soft: var(--pink-soft);    --c-link: var(--pink-link);    --c-line: var(--pink-line);    --c-deep: var(--pink-deep); }
+.br-gray    { --c-wash: #f7f7f7; --c-tint: #eeeeee; --c-hover: #e6e6e6; --c-soft: #d6d6d6; --c-link: #c4c4c4; --c-line: #9c9c9c; --c-deep: #444444; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-family: var(--font);
+  color: var(--ink-2);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 1.8;
+}
+button { font: inherit; color: inherit; }
+p { margin: 0; }
+a { color: var(--c-deep, var(--ink-1)); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 2px; border-radius: 6px; }
+
+/* thin scrollbars: transparent track, flat neutral thumb */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.26); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.4); }
+@supports not selector(::-webkit-scrollbar) {
+  html, .toc { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.3) transparent; }
+}
+
+.nw { white-space: nowrap; }
+.code {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(20, 20, 20, 0.07);
+  line-height: 1.5;
+}
+.url { overflow-wrap: anywhere; }
+.caret { display: inline-block; width: 0.62em; height: 0.4em; margin: 0 0.12em; vertical-align: 0.16em; fill: currentColor; }
+
+/* ---------- page ---------- */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px var(--gutter) 96px;
+}
+.hd h1 {
+  margin: 0;
+  font-size: 38px;
+  line-height: 1.3;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--ink-1);
+}
+.hd-sub {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--ink-4);
+}
+.hd-rule {
+  height: 1px;
+  margin: 28px 0 32px;
+  background: var(--line-3);
+  border: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  column-gap: 56px;
+  align-items: start;
+}
+.main { min-width: 0; max-width: 840px; }
+
+/* ---------- table of contents ---------- */
+.toc {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 2px 8px 8px 2px;
+}
+.toc-h {
+  margin: 0 0 10px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-4);
+}
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.toc a {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  line-height: 1.55;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.toc a:hover { background: var(--c-wash); border-color: var(--c-soft); }
+.toc-n {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 0;
+  border: 1.5px solid var(--c-line);
+  border-radius: 7px;
+  background: var(--c-tint);
+  color: var(--c-deep);
+  font-size: 12.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.toc-key a { border-color: var(--c-line); background: var(--c-tint); font-weight: 700; color: var(--ink-1); }
+.toc-key a:hover { background: var(--c-hover); border-color: var(--c-line); }
+.key-pill {
+  display: inline-block;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--c-deep);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.75;
+  white-space: nowrap;
+  vertical-align: 2px;
+}
+.toc .key-pill { margin-left: 6px; }
+
+/* ---------- how-to-read note (annotation callout, like the mind map) ---------- */
+.howto, .note, .warn {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 18px 0;
+  padding: 14px 20px 14px 16px;
+  background: var(--fill-2);
+  border-left: 2px solid var(--rule);
+  border-radius: 0 10px 10px 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-3);
+}
+.howto { margin: 0 0 40px; }
+.warn { border-left-color: var(--ink-3); }
+.c-icon { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 4px; color: var(--ink-4); }
+.warn .c-icon { color: var(--ink-2); }
+.howto-title, .c-title { font-weight: 700; color: var(--ink-2); }
+.howto b, .note b, .warn b { color: var(--ink-1); }
+.howto a, .note a, .warn a { color: var(--ink-2); }
+
+/* ---------- chapters ---------- */
+.sec { margin-top: 76px; scroll-margin-top: 24px; }
+.sec:first-of-type { margin-top: 0; }
+.sec-h {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0 0 18px;
+  font-size: 26px;
+  line-height: 1.4;
+  font-weight: 900;
+  color: var(--ink-1);
+}
+.sec-n {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-tint);
+  color: var(--c-deep);
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+}
+.sec-h .key-pill { font-size: 13px; vertical-align: 0; }
+.lead { font-size: 17px; color: var(--ink-2); margin: 0 0 14px; }
+.main p { margin: 0 0 14px; }
+.sub {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 38px 0 12px;
+  font-size: 19px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--ink-1);
+  scroll-margin-top: 24px;
+}
+.sub-n { flex: 0 0 auto; color: var(--c-deep); font-weight: 900; font-variant-numeric: tabular-nums; }
+.dots { margin: 0 0 14px; padding-left: 1.3em; }
+.dots li { margin: 3px 0; }
+.dots li::marker { color: var(--c-line); }
+
+/* one-sentence answer box */
+.answer {
+  margin: 4px 0 20px;
+  padding: 14px 18px;
+  border: 1.5px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-tint);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--ink-1);
+}
+
+/* numbered steps */
+.steps { list-style: none; margin: 16px 0 22px; padding: 0; display: grid; gap: 14px; }
+.steps > li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 14px; }
+.st-n {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 1px;
+  border: 1.5px solid var(--c-line);
+  border-radius: 9px;
+  background: var(--c-tint);
+  color: var(--c-deep);
+  font-size: 14.5px;
+  font-weight: 900;
+  line-height: 1;
+}
+.st-t { font-weight: 700; color: var(--ink-1); }
+.steps p { margin: 0 0 6px; }
+.steps p:last-child { margin-bottom: 0; }
+
+/* figures */
+.fig { margin: 24px 0 28px; }
+.fig > svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.fig > svg text { font-family: var(--font); }
+.fig figcaption {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-3);
+  text-align: left;
+}
+.legend { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 7px; }
+.legend li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; font-size: 15px; line-height: 1.7; }
+.mk {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border-radius: 6px;
+  background: var(--c-deep);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* interface drawing classes (inside the svg figures) */
+.gh-page { fill: #ffffff; stroke: var(--gh-border); stroke-width: 1.5; }
+.gh-band { fill: var(--gh-subtle); }
+.gh-line { stroke: var(--gh-border); stroke-width: 1; fill: none; }
+.gh-title { font-size: 18px; font-weight: 700; fill: var(--gh-fg); }
+.gh-t { font-size: 13px; fill: var(--gh-fg); }
+.gh-tb { font-size: 13px; font-weight: 600; fill: var(--gh-fg); }
+.gh-tm { font-size: 12px; fill: var(--gh-muted); }
+.gh-tmb { font-size: 12px; font-weight: 600; fill: var(--gh-muted); }
+.gh-h { font-size: 15px; font-weight: 700; fill: var(--gh-fg); }
+.gh-btn { fill: var(--gh-subtle); stroke: var(--gh-border); stroke-width: 1; }
+.gh-bt { font-size: 13px; font-weight: 600; fill: var(--gh-fg); text-anchor: middle; }
+.gh-pri { fill: var(--gh-green); }
+.gh-prit { font-size: 14px; font-weight: 600; fill: #ffffff; text-anchor: middle; }
+.gh-card { fill: #ffffff; stroke: var(--gh-border); stroke-width: 1; }
+.gh-chip { fill: #ffffff; stroke: var(--gh-border); stroke-width: 1; }
+.gh-chipt { font-size: 11px; fill: var(--gh-fg); text-anchor: middle; }
+.gh-ph { fill: var(--gh-ph); }
+.gh-input { fill: #ffffff; stroke: var(--gh-border); stroke-width: 1; }
+.gh-menu { fill: #ffffff; stroke: var(--gh-border); stroke-width: 1; }
+.gh-mt { font-size: 14px; fill: var(--gh-fg); }
+.gh-link { fill: var(--gh-link); }
+.gh-ico { fill: none; stroke: var(--gh-muted); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.gh-caret { fill: var(--gh-muted); }
+.gh-sel { fill: var(--gh-sel); }
+.gh-tab-on { fill: #ffffff; stroke: var(--gh-border); stroke-width: 1; }
+.mk-on { fill: var(--c-tint); stroke: var(--c-line); stroke-width: 1.5; }
+.mk-ont { font-size: 13px; font-weight: 700; fill: var(--c-deep); text-anchor: middle; }
+.mk-frame { fill: none; stroke: var(--c-line); stroke-width: 2; }
+.mk-halo { fill: none; stroke: var(--c-tint); stroke-width: 7; }
+.mk-num rect { fill: var(--c-deep); }
+.mk-num text { font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+.mk-line { fill: none; stroke: var(--c-line); stroke-width: 1.5; }
+.mk-dot { fill: var(--c-line); }
+.mk-lbl { font-size: 14px; font-weight: 700; fill: var(--c-deep); }
+.mk-sub { font-size: 13px; fill: var(--ink-3); }
+.mk-pill { fill: var(--c-deep); }
+.mk-pillt { font-size: 14px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+.mk-bar { fill: var(--c-line); }
+.d-org { fill: var(--c-wash); stroke: var(--c-line); stroke-width: 1.5; }
+.d-box { fill: #ffffff; stroke: var(--c-soft); stroke-width: 1.2; }
+.d-t1 { font-size: 16px; font-weight: 900; fill: var(--ink-1); }
+.d-t1s { font-size: 15px; font-weight: 700; fill: var(--ink-1); }
+.d-t2 { font-size: 14px; fill: var(--ink-2); }
+.d-t3 { font-size: 13px; fill: var(--ink-4); }
+.d-b { font-weight: 700; fill: var(--ink-1); }
+.d-c { text-anchor: middle; }
+.d-arw { fill: none; stroke: var(--c-line); stroke-width: 1.5; }
+.d-arwh { fill: var(--c-line); }
+.d-tab { fill: var(--c-tint); stroke: var(--c-line); stroke-width: 1.5; }
+.d-tabt { font-size: 15px; font-weight: 700; fill: var(--ink-1); text-anchor: middle; }
+
+/* link cards */
+.links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0 8px; }
+.lk {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--c-soft);
+  border-radius: 12px;
+  background: var(--c-wash);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.lk:hover { background: var(--c-tint); border-color: var(--c-line); }
+.lk-t { display: block; font-size: 16px; font-weight: 700; color: var(--ink-1); }
+.lk-d { display: block; margin: 2px 0 8px; font-size: 14px; line-height: 1.6; color: var(--ink-3); }
+.lk-u { display: block; font-size: 13px; line-height: 1.5; color: var(--c-deep); overflow-wrap: anywhere; }
+
+/* card grids */
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0 18px; }
+.card {
+  padding: 14px 16px;
+  border: 1px solid var(--c-soft);
+  border-radius: 12px;
+  background: var(--c-wash);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.card-h { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-bottom: 6px; }
+.card-t { font-size: 16px; font-weight: 700; color: var(--ink-1); }
+.card p { margin: 0 0 4px; }
+.card p:last-child { margin-bottom: 0; }
+.card .k { font-weight: 700; color: var(--ink-3); margin-right: 6px; }
+.lay {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--c-soft);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--c-deep);
+  white-space: nowrap;
+}
+.lay svg { width: 13px; height: 13px; }
+.card-wide { grid-column: 1 / -1; }
+
+/* tables */
+.tbl-scroll { overflow-x: auto; margin: 12px 0 18px; }
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+.tbl thead th {
+  padding: 10px 14px;
+  border-top: 1px solid var(--c-line, var(--rule));
+  border-bottom: 1px solid var(--c-line, var(--rule));
+  background: var(--c-tint, var(--fill-2));
+  text-align: left;
+  font-weight: 700;
+  color: var(--ink-1);
+}
+.tbl td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-3);
+  vertical-align: top;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.tbl tbody tr:last-child td { border-bottom: 1px solid var(--c-line, var(--rule)); }
+.tbl td.c-key { font-weight: 700; color: var(--ink-1); }
+
+/* status automation list */
+.auto { list-style: none; margin: 12px 0 18px; padding: 0; display: grid; gap: 8px; }
+.auto li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 10px 14px;
+  border: 1px solid var(--c-soft);
+  border-radius: 10px;
+  background: var(--c-wash);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.tag {
+  display: inline-block;
+  padding: 0 9px;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--c-deep);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.75;
+  white-space: nowrap;
+  margin-top: 1px;
+}
+
+/* three things */
+.three { list-style: none; margin: 14px 0 20px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.three li {
+  padding: 14px 16px;
+  border: 1px solid var(--c-soft);
+  border-radius: 12px;
+  background: var(--c-wash);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.three .st-n { margin-bottom: 8px; }
+.three b { display: block; color: var(--ink-1); font-size: 16px; margin-bottom: 2px; }
+
+/* command and sentence blocks */
+.cmd { position: relative; margin: 10px 0 16px; }
+.cmd pre {
+  margin: 0;
+  padding: 13px 96px 13px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--fill-2);
+  font-family: var(--mono);
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--ink-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cmd code { font-family: inherit; }
+.copy {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  height: 30px;
+  min-width: 72px;
+  padding: 0 12px;
+  border: 1px solid #c4c4c4;
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.copy:hover { background: var(--fill-2); border-color: #9a9a9a; }
+.copy.is-done { border-color: var(--c-line); background: var(--c-tint); color: var(--c-deep); }
+
+/* rendered progress comment */
+.cmt { margin: 14px 0 10px; border: 1px solid var(--gh-border); border-radius: 10px; background: #ffffff; overflow: hidden; max-width: 560px; }
+.cmt-h { padding: 8px 14px; background: var(--gh-subtle); border-bottom: 1px solid var(--gh-border); font-size: 13px; color: var(--gh-muted); }
+.cmt-b { padding: 12px 16px 14px; font-size: 15px; line-height: 1.75; color: var(--gh-fg); }
+.cmt-b p { margin: 0 0 4px; }
+.cmt-b ul { margin: 0; padding-left: 1.3em; }
+.field {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  margin: 6px 0 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--c-soft);
+  border-radius: 10px;
+  background: var(--c-wash);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.field .k { font-weight: 700; color: var(--c-deep); }
+
+/* flows */
+.flow { list-style: none; margin: 14px 0 20px; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 26px; }
+.flow li {
+  position: relative;
+  padding: 14px 14px 14px;
+  border: 1px solid var(--c-soft);
+  border-radius: 12px;
+  background: var(--c-wash);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+.flow li + li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -20px;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  background: var(--c-line);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.flow .st-n { margin-bottom: 8px; }
+.flow b { display: block; color: var(--ink-1); font-size: 15.5px; margin-bottom: 2px; }
+.flow a { color: var(--c-deep); }
+
+/* what you say to your AI */
+.says { list-style: none; margin: 14px 0 18px; padding: 0; display: grid; gap: 10px; }
+.says li {
+  justify-self: end;
+  max-width: 600px;
+  padding: 10px 16px;
+  border: 1px solid var(--c-soft);
+  border-radius: 16px 16px 4px 16px;
+  background: var(--c-tint);
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--ink-1);
+}
+.says-h { font-size: 14px; font-weight: 700; color: var(--ink-4); margin: 0 0 4px; }
+
+/* section 9 index */
+.idx { list-style: none; margin: 14px 0 24px; padding: 14px 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 18px; border: 1px solid var(--c-soft); border-radius: 12px; background: var(--c-wash); font-size: 14.5px; line-height: 1.7; }
+.idx a { color: var(--ink-2); text-decoration: none; }
+.idx a:hover { color: var(--c-deep); text-decoration: underline; }
+.idx .sub-n { margin-right: 6px; }
+
+/* frequently asked */
+.faq { margin: 8px 0 0; border-top: 1px solid var(--line-3); }
+.faq-i { padding: 16px 2px 14px; border-bottom: 1px solid var(--line-3); }
+.faq-q { display: flex; gap: 10px; align-items: baseline; font-size: 16.5px; font-weight: 700; color: var(--ink-1); margin: 0 0 6px; }
+.faq-q::before { content: "Q"; flex: 0 0 auto; color: var(--c-deep); font-weight: 900; }
+.faq-a { padding-left: 22px; font-size: 15.5px; color: var(--ink-2); }
+.faq-a p { margin: 0 0 6px; }
+
+.foot { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--line-3); font-size: 14px; color: var(--ink-4); }
+
+/* ---------- screens ---------- */
+@media screen and (max-width: 1080px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; max-height: none; overflow: visible; margin: 0 0 40px; padding: 14px 10px 10px; border: 1px solid var(--line-2); border-radius: 14px; }
+  .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .main { max-width: none; }
+}
+@media screen and (max-width: 860px) {
+  .links, .three { grid-template-columns: minmax(0, 1fr); }
+  .flow { grid-auto-flow: row; grid-auto-columns: auto; gap: 24px; }
+  .flow li + li::before { top: -19px; left: 50%; margin: 0 0 0 -7px; transform: rotate(90deg); }
+  .idx { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 640px) {
+  .page { padding-top: 32px; padding-bottom: 64px; }
+  .hd h1 { font-size: 30px; }
+  .hd-sub { font-size: 16px; }
+  .hd-rule { margin: 20px 0 22px; }
+  .toc ol, .grid2, .idx { grid-template-columns: minmax(0, 1fr); }
+  .sec { margin-top: 56px; }
+  .sec-h { font-size: 22px; }
+  .sec-n { width: 36px; height: 36px; font-size: 17px; }
+  .says li { max-width: 92%; }
+  .tbl-resp thead, .tbl-resp colgroup { display: none; }
+  .tbl-resp, .tbl-resp tbody, .tbl-resp tr, .tbl-resp td { display: block; width: 100%; }
+  .tbl-resp tr { padding: 10px 0; border-bottom: 1px solid var(--line-3); }
+  .tbl-resp tbody tr:last-child { border-bottom: 1px solid var(--c-line, var(--rule)); }
+  .tbl-resp td, .tbl-resp tbody tr:last-child td { padding: 1px 0; border: 0; }
+  .tbl-resp td[data-label]::before { content: attr(data-label) "："; font-weight: 700; color: var(--ink-3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc a, .lk, .copy { transition: none; }
+}
+
+/* ---------- print: A4 portrait ---------- */
+@media print {
+  body { font-size: 15px; line-height: 1.75; }
+  .page { max-width: none; padding: 0; }
+  .hd h1 { font-size: 30px; }
+  .hd-sub { font-size: 15px; margin-top: 4px; }
+  .hd-rule { margin: 14px 0 18px; }
+  .layout { display: block; }
+  .toc { position: static; max-height: none; overflow: visible; margin: 0 0 22px; padding: 12px 12px 8px; border: 1px solid var(--line-2); border-radius: 12px; break-inside: avoid; }
+  .toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+  .toc a { padding: 4px 8px; font-size: 13.5px; }
+  .howto { margin-bottom: 26px; }
+  .main { max-width: none; }
+  .sec { margin-top: 40px; }
+  .sec-key { break-before: page; margin-top: 0; }
+  .sec-h { font-size: 23px; }
+  .sec-h, .sub, .keep-next, .lead { break-after: avoid; }
+  .tbl-keep, .says, .fig > svg { break-inside: avoid; }
+  .fig.fig-legend { break-inside: auto; }
+  .fig-legend > svg { break-after: avoid; }
+  .legend { break-inside: avoid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 18px; margin-top: 10px; }
+  .legend li { font-size: 14px; line-height: 1.6; }
+  .fig { margin: 18px 0 20px; }
+  .copy { display: none; }
+  .cmd pre { padding-right: 16px; }
+  .fig, .card, .note, .warn, .answer, .cmd, .steps > li, .auto li, .three, .flow, .links, .cmt, .field, .says li, .faq-i, .idx, .tbl tr, .legend li { break-inside: avoid; }
+  .tbl-scroll { overflow: visible; }
+  thead { display: table-header-group; }
+  a { text-decoration: none; }
+  .foot { margin-top: 36px; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="hd">
+    <h1>部門專案看板 使用說明</h1>
+    <p class="hd-sub">給部門每位同事：怎麼看進度、怎麼更新，以及怎麼讓自己的 AI 幫你更新</p>
+  </header>
+  <hr class="hd-rule">
+
+  <div class="layout">
+
+    <nav class="toc" aria-label="目錄">
+      <p class="toc-h">目錄</p>
+      <ol>
+        <li class="br-indigo"><a href="#s1"><span class="toc-n">1</span><span>看板是什麼、從哪裡進去</span></a></li>
+        <li class="br-pink"><a href="#s2"><span class="toc-n">2</span><span>如何加入新成員</span></a></li>
+        <li class="br-coral"><a href="#s3"><span class="toc-n">3</span><span><span class="nw">13 個</span>分頁各看什麼</span></a></li>
+        <li class="br-coral"><a href="#s4"><span class="toc-n">4</span><span>「我的」分頁：共用還是各自的？</span></a></li>
+        <li class="br-sky"><a href="#s5"><span class="toc-n">5</span><span>工作項目：類型、欄位、狀態</span></a></li>
+        <li class="br-amber"><a href="#s6"><span class="toc-n">6</span><span>新增工作項目</span></a></li>
+        <li class="br-purple"><a href="#s7"><span class="toc-n">7</span><span>更新進度的三件事</span></a></li>
+        <li class="br-coral"><a href="#s8"><span class="toc-n">8</span><span>工作紀錄：怎麼看、怎麼匯出</span></a></li>
+        <li class="br-purple toc-key"><a href="#s9"><span class="toc-n">9</span><span>讓 AI 幫你更新看板<span class="key-pill">最重要</span></span></a></li>
+        <li class="br-gray"><a href="#s10"><span class="toc-n">10</span><span>常見問題</span></a></li>
+      </ol>
+    </nav>
+
+    <div class="main">
+
+      <aside class="howto">
+        <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <div>
+          <p class="howto-title">怎麼讀這份說明</p>
+          <p>第一次使用，先看<a href="#s1">第 1 節</a>，再照<a href="#s2">第 2 節</a>加入（看板管理者看 <a href="#s2-1">2.1</a>，新成員看 <a href="#s2-2">2.2</a>）；每天更新進度，看<a href="#s6">第 6 節</a>、<a href="#s7">第 7 節</a>；想讓自己的 AI 幫你更新看板，看<a href="#s9">第 9 節</a>，這是最重要的一節；遇到狀況，先翻<a href="#s10">第 10 節</a>常見問題。</p>
+        </div>
+      </aside>
+
+      <!-- ===================== 1 ===================== -->
+      <section class="sec br-indigo" id="s1">
+        <h2 class="sec-h"><span class="sec-n">1</span><span>看板是什麼、從哪裡進去</span></h2>
+        <p class="lead">部門所有的工作項目（專案、任務、例行工作與子任務）都記在 GitHub 上。每個人（或自己的 AI）更新自己負責的工作項目，全部門、各組與每個人的進度，都在同一個看板上看得到。</p>
+        <p>先認得四個名詞，畫面上看到英文時對得起來：</p>
+        <ul class="dots">
+          <li><b>組織（Organization）</b>：部門在 GitHub 上的共用空間，名稱是 <span class="code">your-org</span>，只有成員看得到裡面的東西。</li>
+          <li><b>工作項目庫（Repository）</b>：名稱是 <span class="code">tasks</span>，所有工作項目都開在這裡。</li>
+          <li><b>工作項目（Issue）</b>：一件要做的事，例如一個專案、一個任務。</li>
+          <li><b>看板（Project）</b>：「部門專案看板」，用 <span class="nw">13 個</span>分頁把工作項目排成看板、列表與甘特圖。</li>
+        </ul>
+
+        <figure class="fig">
+          <svg viewBox="0 0 680 296" style="max-width:748px" role="img" aria-label="組織、工作項目庫、看板與組織首頁的關係">
+            <defs><marker id="f1a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="d-arwh" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+            <rect class="d-org" x="8" y="8" width="664" height="280" rx="18"/>
+            <text class="d-t1" x="30" y="41">GitHub 組織 your-org</text>
+            <text class="d-t3" x="30" y="63">部門的共用空間，只有成員看得到</text>
+            <g class="bx">
+              <rect class="d-box" x="30" y="80" width="620" height="38" rx="10"/>
+              <text class="d-t2" x="48" y="104"><tspan class="d-b">組織首頁</tspan>：各分頁的入口、使用說明與手冊的連結</text>
+            </g>
+            <g class="bx">
+              <rect class="d-box" x="30" y="136" width="270" height="134" rx="12"/>
+              <text class="d-t1s" x="48" y="166">工作項目庫 tasks</text>
+              <text class="d-t3" x="48" y="186">Repository</text>
+              <text class="d-t2" x="48" y="214">所有工作項目都開在這裡</text>
+              <text class="d-t2" x="48" y="236">新增用的四張表單</text>
+              <text class="d-t2" x="48" y="258">給 AI 的手冊 AGENTS.md</text>
+            </g>
+            <g class="bx">
+              <rect class="d-box" x="380" y="136" width="270" height="134" rx="12"/>
+              <text class="d-t1s" x="398" y="166">看板「部門專案看板」</text>
+              <text class="d-t3" x="398" y="186">Project</text>
+              <text class="d-t2" x="398" y="214"><tspan class="nw">13 個</tspan>分頁看進度</text>
+              <text class="d-t2" x="398" y="236">狀態與季度在這裡改</text>
+              <text class="d-t2" x="398" y="258">看板說明（Project details）</text>
+            </g>
+            <path class="d-arw" d="M306 204 H372" marker-end="url(#f1a)"/>
+            <text class="d-t3 d-c" x="340" y="194">自動放上</text>
+          </svg>
+          <figcaption>看板、工作項目庫與組織首頁都在組織裡；在工作項目庫新增的工作項目，會自動放上看板。</figcaption>
+        </figure>
+
+        <h3 class="sub">三個網址</h3>
+        <div class="links">
+          <a class="lk" href="https://github.com/orgs/your-org/projects/1" target="_blank" rel="noopener"><span class="lk-t">看板</span><span class="lk-d">看進度、找工作項目</span><span class="lk-u">https://github.com/orgs/your-org/projects/1</span></a>
+          <a class="lk" href="https://github.com/your-org/tasks" target="_blank" rel="noopener"><span class="lk-t">工作項目庫 tasks</span><span class="lk-d">新增工作項目、看使用說明</span><span class="lk-u">https://github.com/your-org/tasks</span></a>
+          <a class="lk" href="https://github.com/your-org" target="_blank" rel="noopener"><span class="lk-t">組織首頁</span><span class="lk-d">各分頁的入口，只有成員看得到</span><span class="lk-u">https://github.com/your-org</span></a>
+        </div>
+        <aside class="note">
+          <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p>看板、工作項目庫與組織首頁都是私人的，要先加入組織才打得開（第 2 節）。</p>
+        </aside>
+      </section>
+
+      <!-- ===================== 2 ===================== -->
+      <section class="sec br-pink" id="s2">
+        <h2 class="sec-h"><span class="sec-n">2</span><span>如何加入新成員</span></h2>
+        <p class="lead">看板管理者送出邀請，新成員接受之後就能用；每個人都要有自己的 GitHub 帳號。</p>
+        <aside class="note">
+          <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p><b>費用</b>：組織用的是 GitHub 的免費方案，0 元；私人的工作項目庫與看板都包含在內，成員人數沒有上限，部門 10 個人也不用付費。</p>
+        </aside>
+
+        <h3 class="sub" id="s2-1"><span class="sub-n">2.1</span><span>看板管理者：邀請新成員</span></h3>
+        <figure class="fig">
+          <svg viewBox="0 0 720 300" style="max-width:792px" role="img" aria-label="組織的 People 頁面：右上角綠色的 Invite member 按鈕">
+            <rect class="gh-page" x="0.75" y="0.75" width="718.5" height="298.5" rx="12"/>
+            <path class="gh-band" d="M1.5 13 a11.5 11.5 0 0 1 11.5 -11.5 H707 a11.5 11.5 0 0 1 11.5 11.5 V96 H1.5 z"/>
+            <text class="gh-title" x="24" y="40">部門專案看板</text>
+            <rect class="gh-ph" x="24" y="72" width="64" height="10" rx="5"/>
+            <rect class="gh-ph" x="102" y="72" width="78" height="10" rx="5"/>
+            <rect class="gh-ph" x="194" y="72" width="52" height="10" rx="5"/>
+            <text class="gh-mt" x="270" y="82" style="font-weight:600">People</text>
+            <rect class="gh-ph" x="342" y="72" width="52" height="10" rx="5"/>
+            <rect class="gh-ph" x="408" y="72" width="60" height="10" rx="5"/>
+            <line class="gh-line" x1="1" y1="96" x2="719" y2="96"/>
+            <rect class="gh-sel" x="264" y="93" width="56" height="3" rx="1.5"/>
+            <rect class="mk-halo" x="260" y="62" width="64" height="28" rx="7"/>
+            <rect class="mk-frame" x="260" y="62" width="64" height="28" rx="7"/>
+
+            <rect class="gh-input" x="24" y="116" width="460" height="32" rx="6"/>
+            <rect class="gh-ph" x="40" y="129" width="150" height="6" rx="3"/>
+            <g class="bx"><rect class="gh-pri" x="552" y="116" width="144" height="32" rx="6"/><text class="gh-prit" x="624" y="137">Invite member</text></g>
+
+            <rect class="gh-card" x="24" y="166" width="672" height="120" rx="8"/>
+            <rect class="gh-ph" x="44" y="182" width="120" height="8" rx="4"/><rect class="gh-ph" x="604" y="182" width="64" height="8" rx="4"/>
+            <line class="gh-line" x1="25" y1="206" x2="695" y2="206"/>
+            <rect class="gh-ph" x="44" y="222" width="150" height="8" rx="4"/><rect class="gh-ph" x="604" y="222" width="64" height="8" rx="4"/>
+            <line class="gh-line" x1="25" y1="246" x2="695" y2="246"/>
+            <rect class="gh-ph" x="44" y="262" width="100" height="8" rx="4"/><rect class="gh-ph" x="604" y="262" width="64" height="8" rx="4"/>
+
+            <g class="mk-num" transform="translate(246,46)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">1</text></g>
+            <g class="mk-num" transform="translate(541,105)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">2</text></g>
+          </svg>
+          <figcaption>簡化的示意圖：① 組織的 People 頁面 ② 右上角綠色的「Invite member」。</figcaption>
+        </figure>
+        <ol class="steps">
+          <li><span class="st-n">1</span><div><p class="st-t">打開組織的 People 頁面</p><p>People 是組織的成員名單：<a class="url" href="https://github.com/orgs/your-org/people" target="_blank" rel="noopener">https://github.com/orgs/your-org/people</a></p></div></li>
+          <li><span class="st-n">2</span><div><p class="st-t">點右上角綠色的「Invite member」</p><p>Invite member 是邀請成員，點了會跳出「Invite a member to 你的組織名稱」的視窗。</p></div></li>
+          <li><span class="st-n">3</span><div><p class="st-t">輸入對方的 GitHub 帳號名稱或 email</p><p>對方還沒有帳號的話，請他先免費註冊（2.2 第 1 步）。</p></div></li>
+          <li><span class="st-n">4</span><div><p class="st-t">角色選「Member」</p><p>Member 是一般成員。</p></div></li>
+          <li><span class="st-n">5</span><div><p class="st-t">送出邀請</p><p>對方會收到 email 與 GitHub 的通知，接受之後就是成員（2.2）。</p></div></li>
+        </ol>
+
+        <h3 class="sub" id="s2-2"><span class="sub-n">2.2</span><span>新成員：第一次打開</span></h3>
+        <ol class="steps">
+          <li><span class="st-n">1</span><div><p class="st-t">準備自己的 GitHub 帳號</p><p>還沒有的話，到 <a class="url" href="https://github.com/signup" target="_blank" rel="noopener">https://github.com/signup</a> 免費註冊，再把帳號名稱或 email 告訴看板管理者。看板會記錄是誰改的，所以每個人用自己的帳號。</p></div></li>
+          <li><span class="st-n">2</span><div><p class="st-t">接受邀請</p><p>從 email 或 GitHub 的通知接受邀請（Join，加入組織）。加入之後就能新增與編輯工作項目，組織已經給成員寫入的權限。</p></div></li>
+          <li><span class="st-n">3</span><div><p class="st-t">打開「我的｜看板」</p><p>打開看板，點分頁列上的「我的｜看板」。這就是你自己的看板，只有你負責的工作項目，不用另外建（第 4 節）。</p></div></li>
+          <li><span class="st-n">4</span><div><p class="st-t">要用 AI 幫你更新，接著做第 9 節的第一次準備</p><p>安裝與登入（9.3），再把一句話放進 AI 的個人設定（9.4）。</p></div></li>
+        </ol>
+      </section>
+
+      <!-- ===================== 3 ===================== -->
+      <section class="sec br-coral" id="s3">
+        <h2 class="sec-h"><span class="sec-n">3</span><span><span class="nw">13 個</span>分頁各看什麼</span></h2>
+        <p class="lead">分頁名稱一律是「範圍｜版面」：先選範圍（部門、各組、我的），再選版面。</p>
+        <p>版面有三種：<b>看板</b>（Board，一欄一個狀態的卡片牆）、<b>列表</b>（Table，像試算表一樣一列一張）、<b>甘特圖</b>（Roadmap，把開始日到截止日畫成長條）。</p>
+
+        <figure class="fig fig-legend">
+          <svg viewBox="0 0 760 384" style="max-width:836px" role="img" aria-label="看板頁面示意：分頁列、分頁選單的小箭頭、View 按鈕、Project details 按鈕、左側負責人清單">
+            <defs><linearGradient id="f3fade" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset="0.75" stop-color="#ffffff"/></linearGradient></defs>
+            <rect class="gh-page" x="0.75" y="0.75" width="758.5" height="382.5" rx="12"/>
+            <text class="gh-title" x="24" y="40">部門專案看板</text>
+            <g class="bx"><rect class="gh-btn" x="532" y="18" width="78" height="30" rx="6"/><text class="gh-bt" x="571" y="38">View</text></g>
+            <g class="bx"><rect class="gh-btn" x="628" y="18" width="116" height="30" rx="6"/><text class="gh-bt" x="686" y="38">Project details</text></g>
+
+            <line class="gh-line" x1="1" y1="102" x2="759" y2="102"/>
+            <path class="gh-tab-on" d="M16 102 V72 a6 6 0 0 1 6 -6 H160 a6 6 0 0 1 6 6 V102"/>
+            <g class="gh-ico" transform="translate(32,78)"><rect x="0" y="0" width="12" height="12" rx="2"/><path d="M4 0 V12 M8 0 V12"/></g>
+            <text class="gh-tb" x="52" y="89">部門｜看板</text>
+            <path class="gh-caret" d="M138 82 h8 l-4 5 z"/>
+            <g class="gh-ico" transform="translate(180,78)"><rect x="0" y="0" width="12" height="12" rx="2"/><path d="M0 4 H12 M0 8 H12"/></g>
+            <text class="gh-t" x="200" y="89">部門｜列表</text>
+            <g class="gh-ico" transform="translate(282,78)"><path d="M0 2 H7 M3 6 H12 M1 10 H9"/></g>
+            <text class="gh-t" x="302" y="89">部門｜甘特圖</text>
+            <g class="gh-ico" transform="translate(398,78)"><rect x="0" y="0" width="12" height="12" rx="2"/><path d="M0 4 H12 M0 8 H12"/></g>
+            <text class="gh-t" x="418" y="89">部門｜本季專案</text>
+            <g class="gh-ico" transform="translate(528,78)"><rect x="0" y="0" width="12" height="12" rx="2"/><path d="M0 4 H12 M0 8 H12"/></g>
+            <text class="gh-t" x="548" y="89">部門｜兩週內到期</text>
+            <rect x="600" y="64" width="158" height="36" fill="url(#f3fade)"/>
+            <path class="mk-line" d="M16 110 V116 H744 V110"/>
+
+            <rect class="gh-input" x="16" y="134" width="728" height="26" rx="6"/>
+            <rect class="gh-ph" x="30" y="144" width="150" height="6" rx="3"/>
+
+            <rect class="gh-band" x="16" y="172" width="134" height="200" rx="8"/>
+            <text class="gh-tmb" x="34" y="195">Assignees</text>
+            <text class="gh-t" x="30" y="224">同事 A</text>
+            <text class="gh-t" x="30" y="250">同事 B</text>
+            <text class="gh-t" x="30" y="276">同事 C</text>
+
+            <g class="bx"><rect class="gh-band" x="162" y="172" width="140" height="28" rx="6"/><text class="gh-tb" x="174" y="191">待辦事項</text></g>
+            <g class="bx"><rect class="gh-band" x="308" y="172" width="140" height="28" rx="6"/><text class="gh-tb" x="320" y="191">進行中</text></g>
+            <g class="bx"><rect class="gh-band" x="454" y="172" width="140" height="28" rx="6"/><text class="gh-tb" x="466" y="191">等待中</text></g>
+            <g class="bx"><rect class="gh-band" x="600" y="172" width="140" height="28" rx="6"/><text class="gh-tb" x="612" y="191">已完成</text></g>
+
+            <text class="gh-tmb" x="164" y="219">部門共同</text>
+            <g class="bx"><rect class="gh-card" x="166" y="228" width="132" height="58" rx="6"/><text class="gh-tb" x="176" y="248" style="font-size:12px">第一季部門目標盤點</text>
+              <rect class="gh-chip" x="176" y="258" width="32" height="18" rx="9"/><text class="gh-chipt" x="192" y="271">任務</text>
+              <rect class="gh-chip" x="212" y="258" width="32" height="18" rx="9"/><text class="gh-chipt" x="228" y="271">緊急</text></g>
+
+            <text class="gh-tmb" x="164" y="307">第一組</text>
+            <g class="bx"><rect class="gh-card" x="312" y="316" width="132" height="58" rx="6"/><text class="gh-tb" x="322" y="336" style="font-size:12px">年終活動頁改版</text>
+              <rect class="gh-chip" x="322" y="346" width="32" height="18" rx="9"/><text class="gh-chipt" x="338" y="359">專案</text>
+              <rect class="gh-chip" x="358" y="346" width="24" height="18" rx="9"/><text class="gh-chipt" x="370" y="359">高</text></g>
+            <g class="bx"><rect class="gh-card" x="458" y="316" width="132" height="58" rx="6"/><text class="gh-tb" x="468" y="336" style="font-size:12px">投放素材 A/B 測試</text>
+              <rect class="gh-chip" x="468" y="346" width="32" height="18" rx="9"/><text class="gh-chipt" x="484" y="359">任務</text>
+              <rect class="gh-chip" x="504" y="346" width="24" height="18" rx="9"/><text class="gh-chipt" x="516" y="359">中</text></g>
+
+            <g class="mk-num" transform="translate(369,105)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">1</text></g>
+            <g class="mk-num" transform="translate(152,44)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">2</text></g>
+            <g class="mk-num" transform="translate(521,7)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">3</text></g>
+            <g class="mk-num" transform="translate(617,7)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">4</text></g>
+            <g class="mk-num" transform="translate(6,162)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">5</text></g>
+          </svg>
+          <ol class="legend">
+            <li><span class="mk">1</span><span><b>分頁列</b>：<span class="nw">13 個</span>分頁，點名稱就切換。</span></li>
+            <li><span class="mk">2</span><span><b>分頁名稱旁的小箭頭（<svg class="caret" viewBox="0 0 10 6" aria-label="▾" role="img"><path d="M0 0 H10 L5 6 z"/></svg>）</b>：這個分頁的選單，匯出就在這裡（第 8 節）。</span></li>
+            <li><span class="mk">3</span><span><b>View</b>：這個分頁的排法，例如要顯示哪些欄位、怎麼分組、怎麼排序（第 4 節）。</span></li>
+            <li><span class="mk">4</span><span><b>Project details</b>：看板說明，裡面有給 AI 的手冊連結（第 9 節）。</span></li>
+            <li><span class="mk">5</span><span><b>Assignees</b>（負責人清單）：點一個名字，只看那個人的卡。</span></li>
+          </ol>
+          <figcaption>簡化的示意圖，不是真實截圖；畫的是「部門｜看板」：欄是狀態、橫列是組別，卡片是工作項目。</figcaption>
+        </figure>
+
+        <h3 class="sub">部門（6 個）</h3>
+        <div class="grid2">
+          <div class="card"><div class="card-h"><span class="card-t">部門｜看板</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18"/></svg>看板</span></div>
+            <p><span class="k">看什麼</span>全部門現在在做什麼。不含子任務與已取消，完成的只留 <span class="nw">14 天</span>。</p>
+            <p><span class="k">怎麼排</span>欄＝狀態、橫列＝組別，優先級高、截止日近的在上；左側負責人清單點名字，只看那個人的。</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">部門｜列表</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18"/></svg>列表</span></div>
+            <p><span class="k">看什麼</span>全部門的清單，不含已取消；子任務收在專案或任務底下。</p>
+            <p><span class="k">怎麼排</span>依組別分組，優先級高、截止日近的在前。</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">部門｜甘特圖</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M8 12h12M5 18h10"/></svg>甘特圖</span></div>
+            <p><span class="k">看什麼</span>全部門的時程，不含子任務與已取消。</p>
+            <p><span class="k">怎麼排</span>依組別分組、照開始日排序；開始日到截止日畫成長條，以季為刻度。</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">部門｜本季專案</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18"/></svg>列表</span></div>
+            <p><span class="k">看什麼</span>這一季的大專案與進度（類型＝專案、季度＝本季）。</p>
+            <p><span class="k">怎麼排</span>依組別分組，先排優先級、再排截止日。</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">部門｜兩週內到期</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18"/></svg>列表</span></div>
+            <p><span class="k">看什麼</span>兩週內要交、還沒完成的，已經過期的也在這裡；子任務也一張一張列出。</p>
+            <p><span class="k">怎麼排</span>給會前會用：依組別分組，部門共同在最上面；每組先排截止日、再排優先級。</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">部門｜工作紀錄</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18"/></svg>列表</span></div>
+            <p><span class="k">看什麼</span>每個人多久更新一次，不含已取消；子任務也一張一張列出。</p>
+            <p><span class="k">怎麼排</span>依負責人分組，最近更新的在最上面；可以匯出（第 8 節）。</p></div>
+        </div>
+
+        <h3 class="sub">各組（4 個）</h3>
+        <div class="grid2">
+          <div class="card card-wide"><div class="card-h"><span class="card-t">部門共同｜看板、第一組｜看板、第二組｜看板、第三組｜看板</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18"/></svg>看板</span></div>
+            <p><span class="k">看什麼</span>一組的工作項目，不含子任務與已取消；完成的只留 <span class="nw">14 天</span>。</p>
+            <p><span class="k">怎麼排</span>欄＝狀態、橫列＝負責人，優先級高、截止日近的在上。</p></div>
+        </div>
+
+        <h3 class="sub">我的（3 個）</h3>
+        <div class="grid2">
+          <div class="card"><div class="card-h"><span class="card-t">我的｜看板</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18"/></svg>看板</span></div>
+            <p><span class="k">看什麼</span>自己負責的，含子任務，不含已取消；完成的只留 <span class="nw">14 天</span>。</p>
+            <p><span class="k">怎麼排</span>欄＝狀態，優先級高、截止日近的在上。</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">我的｜列表</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18"/></svg>列表</span></div>
+            <p><span class="k">看什麼</span>自己負責的清單，不含已取消。</p>
+            <p><span class="k">怎麼排</span>依狀態分組，優先級高、截止日近的在前。</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">我的｜甘特圖</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M8 12h12M5 18h10"/></svg>甘特圖</span></div>
+            <p><span class="k">看什麼</span>自己負責的時程，不含已取消。</p>
+            <p><span class="k">怎麼排</span>照開始日排序，以月為刻度。</p></div>
+        </div>
+        <aside class="note">
+          <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p>看板版面（Board）只顯示 <span class="nw">14 天</span>內完成的卡片；更早完成的，在列表與搜尋裡找得到。</p>
+        </aside>
+      </section>
+
+      <!-- ===================== 4 ===================== -->
+      <section class="sec br-coral" id="s4">
+        <h2 class="sec-h"><span class="sec-n">4</span><span>「我的」分頁：大家共用還是各自的？</span></h2>
+        <p class="answer">分頁只有一份，大家共用；裡面顯示哪些工作項目，因人而異。</p>
+
+        <figure class="fig">
+          <svg viewBox="0 0 760 376" style="max-width:836px" role="img" aria-label="同一個「我的｜看板」分頁，同事 A 與同事 B 打開看到各自負責的卡">
+            <defs><marker id="f4a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="d-arwh" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+            <g class="bx"><rect class="d-tab" x="250" y="10" width="260" height="38" rx="10"/><text class="d-tabt" x="380" y="35">我的｜看板</text></g>
+            <text class="d-t3 d-c" x="380" y="70">篩選：assignee:@me（負責人是目前登入的人）</text>
+            <path class="d-arw" d="M330 80 C 300 96, 230 100, 190 112" marker-end="url(#f4a)"/>
+            <path class="d-arw" d="M430 80 C 460 96, 530 100, 570 112" marker-end="url(#f4a)"/>
+
+            <rect class="gh-page" x="16" y="116" width="348" height="250" rx="12"/>
+            <path class="gh-band" d="M16.75 128 a11.25 11.25 0 0 1 11.25 -11.25 H352 a11.25 11.25 0 0 1 11.25 11.25 V150 H16.75 z"/>
+            <text class="gh-tb" x="32" y="139">同事 A 登入後打開</text>
+            <g class="bx"><rect class="gh-band" x="28" y="158" width="104" height="24" rx="6"/><text class="gh-tmb" x="38" y="175">待辦事項</text></g>
+            <g class="bx"><rect class="gh-band" x="140" y="158" width="104" height="24" rx="6"/><text class="gh-tmb" x="150" y="175">進行中</text></g>
+            <g class="bx"><rect class="gh-band" x="252" y="158" width="104" height="24" rx="6"/><text class="gh-tmb" x="262" y="175">等待中</text></g>
+            <g class="bx"><rect class="gh-card" x="142" y="190" width="100" height="78" rx="6"/><text class="gh-tb" x="150" y="209" style="font-size:12px">年終活動頁改版</text>
+              <rect class="gh-chip" x="150" y="242" width="30" height="18" rx="9"/><text class="gh-chipt" x="165" y="255">專案</text>
+              <rect class="gh-chip" x="184" y="242" width="42" height="18" rx="9"/><text class="gh-chipt" x="205" y="255">第一組</text></g>
+            <g class="bx"><rect class="gh-card" x="254" y="190" width="100" height="78" rx="6"/><text class="gh-tb" x="262" y="209" style="font-size:12px">投放素材</text><text class="gh-tb" x="262" y="229" style="font-size:12px">A/B 測試</text>
+              <rect class="gh-chip" x="262" y="242" width="30" height="18" rx="9"/><text class="gh-chipt" x="277" y="255">任務</text>
+              <rect class="gh-chip" x="296" y="242" width="42" height="18" rx="9"/><text class="gh-chipt" x="317" y="255">第一組</text></g>
+
+            <rect class="gh-page" x="396" y="116" width="348" height="250" rx="12"/>
+            <path class="gh-band" d="M396.75 128 a11.25 11.25 0 0 1 11.25 -11.25 H732 a11.25 11.25 0 0 1 11.25 11.25 V150 H396.75 z"/>
+            <text class="gh-tb" x="412" y="139">同事 B 登入後打開</text>
+            <g class="bx"><rect class="gh-band" x="408" y="158" width="104" height="24" rx="6"/><text class="gh-tmb" x="418" y="175">待辦事項</text></g>
+            <g class="bx"><rect class="gh-band" x="520" y="158" width="104" height="24" rx="6"/><text class="gh-tmb" x="530" y="175">進行中</text></g>
+            <g class="bx"><rect class="gh-band" x="632" y="158" width="104" height="24" rx="6"/><text class="gh-tmb" x="642" y="175">等待中</text></g>
+            <g class="bx"><rect class="gh-card" x="522" y="190" width="100" height="78" rx="6"/><text class="gh-tb" x="530" y="209" style="font-size:12px">會員回購</text><text class="gh-tb" x="530" y="229" style="font-size:12px">EDM 系列</text>
+              <rect class="gh-chip" x="530" y="242" width="30" height="18" rx="9"/><text class="gh-chipt" x="545" y="255">專案</text>
+              <rect class="gh-chip" x="564" y="242" width="42" height="18" rx="9"/><text class="gh-chipt" x="585" y="255">第二組</text></g>
+            <g class="bx"><rect class="gh-card" x="522" y="278" width="100" height="78" rx="6"/><text class="gh-tb" x="530" y="295" style="font-size:12px">每週會員</text><text class="gh-tb" x="530" y="315" style="font-size:12px">數據週報</text>
+              <rect class="gh-chip" x="530" y="330" width="30" height="18" rx="9"/><text class="gh-chipt" x="545" y="343">例行</text>
+              <rect class="gh-chip" x="564" y="330" width="42" height="18" rx="9"/><text class="gh-chipt" x="585" y="343">第二組</text></g>
+          </svg>
+          <figcaption>同一個分頁「我的｜看板」，同事 A 打開只看到自己負責的卡，同事 B 打開只看到他的。</figcaption>
+        </figure>
+
+        <h3 class="sub">為什麼每個人看到的不一樣</h3>
+        <p>「我的｜看板」「我的｜列表」「我的｜甘特圖」三個分頁的篩選是 <span class="code">assignee:@me</span>，意思是「負責人是目前登入的人」。所以每個人打開，只看到負責人是自己的工作項目；新同事加入，也不用另外建。</p>
+
+        <h3 class="sub">改卡片會不會影響別人</h3>
+        <p>每個人改自己負責的卡，改的是不同的卡，不會互相影響。同一張卡的同一個欄位，如果被兩個人前後改，留下的是後改的那一個；所以一張卡只有一位負責人。</p>
+
+        <h3 class="sub">排法是大家共用的</h3>
+        <p>分頁的排法（要顯示哪些欄位、怎麼分組、怎麼排序）大家共用同一份。臨時調整只影響自己正在看的畫面；按了「Save view」（把目前的排法存成這個分頁的預設）才會改到每個人的排法，所以調整後不要按。</p>
+
+        <figure class="fig">
+          <svg viewBox="0 0 640 312" style="max-width:704px" role="img" aria-label="右上角 View 按鈕打開的排法選單：Fields、Group by、Sort by、Slice by、Show hierarchy 可以臨時調整，Save view 不要按">
+            <g class="bx"><rect class="mk-on" x="520" y="12" width="80" height="30" rx="6"/><text class="mk-ont" x="560" y="32">View</text></g>
+            <rect class="gh-menu" x="360" y="52" width="260" height="246" rx="12"/>
+            <text class="gh-mt" x="380" y="84">Fields</text>
+            <text class="gh-mt" x="380" y="118">Group by</text>
+            <text class="gh-mt" x="380" y="152">Sort by</text>
+            <text class="gh-mt" x="380" y="186">Slice by</text>
+            <text class="gh-mt" x="380" y="220">Show hierarchy</text>
+            <line class="gh-line" x1="360" y1="241" x2="620" y2="241"/>
+            <rect class="mk-halo" x="370" y="249" width="240" height="32" rx="7"/>
+            <rect class="mk-frame" x="370" y="249" width="240" height="32" rx="7"/>
+            <text class="gh-mt" x="380" y="270">Save view</text>
+
+            <path class="mk-line" d="M352 66 H344 V228 H352"/>
+            <text class="mk-lbl" x="330" y="141" text-anchor="end">可以臨時調整</text>
+            <text class="mk-sub" x="330" y="163" text-anchor="end">只影響自己正在看的畫面</text>
+
+            <path class="mk-line" d="M330 265 H368"/>
+            <g class="bx"><rect class="mk-pill" x="258" y="251" width="72" height="28" rx="14"/><text class="mk-pillt" x="294" y="270">不要按</text></g>
+            <text class="mk-sub" x="330" y="301" text-anchor="end">按了會改到每個人的排法</text>
+          </svg>
+          <figcaption>右上角的「View」打開排法選單。Fields（要顯示的欄位）、Group by（分組）、Sort by（排序）、Slice by（左側清單）、Show hierarchy（把子任務收在上層底下）可以臨時調整；Save view 不要按。</figcaption>
+        </figure>
+        <aside class="warn">
+          <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <p><b>注意</b>：按 Save view 會跳出確認視窗，寫著存了會變成這個分頁「每個人的預設」。看到這個視窗就不要存；不小心存了，通知看板管理者。</p>
+        </aside>
+
+        <h3 class="sub">為什麼現在「我的」跟「部門」看到的是同一批卡</h3>
+        <p>現在看板上的範例卡，負責人都是同一個帳號，所以「我的」跟「部門」看到的是同一批工作項目；只是部門與各組的看板不放子任務，「我的｜看板」會連子任務一起列出來。同事用自己的帳號登入後，「我的」只會出現自己的卡。</p>
+
+        <h3 class="sub">想看別人的</h3>
+        <p>打開「部門｜看板」，在左側的負責人清單（Assignees）點他的名字。</p>
+      </section>
+
+      <!-- ===================== 5 ===================== -->
+      <section class="sec br-sky" id="s5">
+        <h2 class="sec-h"><span class="sec-n">5</span><span>工作項目：類型、欄位、狀態</span></h2>
+
+        <h3 class="sub" id="s5-1"><span class="sub-n">5.1</span><span>四種類型（Issue type）</span></h3>
+        <div class="grid2">
+          <div class="card"><div class="card-h"><span class="card-t">專案</span></div><p>有好幾個步驟、要跨週完成的主線工作，底下開子任務。</p><p><span class="k">例</span>年終活動頁改版</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">任務</span></div><p>一次做得完的單件工作。</p><p><span class="k">例</span>更新會員介紹頁文案</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">例行</span></div><p>週期性重複的工作，例如週報、月報、例會。</p><p><span class="k">例</span>每週數據週報</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">子任務</span></div><p>專案或任務底下拆出的步驟，有自己的負責人與時程。</p><p><span class="k">例</span>手機版 Wireframe</p></div>
+        </div>
+        <p>一張工作項目只有一位負責人；多人一起做就拆子任務，每張子任務一位負責人。子任務掛在專案底下，專案的卡片上會顯示子任務完成幾個。</p>
+
+        <div class="br-amber">
+          <h3 class="sub" id="s5-2"><span class="sub-n">5.2</span><span>欄位</span></h3>
+          <p class="keep-next">卡片上直接看得到的欄位：</p>
+          <figure class="fig">
+            <svg viewBox="0 0 680 252" style="max-width:748px" role="img" aria-label="卡片上看得到的欄位：類型、標題、負責人、優先級、截止日、近況、子任務進度">
+              <rect class="gh-card" x="226" y="24" width="248" height="212" rx="10"/>
+              <g class="bx"><rect class="gh-chip" x="242" y="40" width="44" height="20" rx="10"/><text class="gh-chipt" x="264" y="54" style="font-size:12px">專案</text></g>
+              <text class="gh-h" x="242" y="90" style="font-size:16px">年終活動頁改版</text>
+              <g class="bx"><rect class="gh-chip" x="242" y="102" width="56" height="20" rx="10"/><text class="gh-chipt" x="270" y="116" style="font-size:12px">同事 A</text></g>
+              <g class="bx"><rect class="gh-chip" x="304" y="102" width="30" height="20" rx="10"/><text class="gh-chipt" x="319" y="116" style="font-size:12px">高</text></g>
+              <g class="bx"><rect class="gh-chip" x="340" y="102" width="50" height="20" rx="10"/><text class="gh-chipt" x="365" y="116" style="font-size:12px">12/11</text></g>
+              <text class="gh-t" x="242" y="152">12/01 手機版首屏完成／</text>
+              <text class="gh-t" x="242" y="172">下週給設計確認</text>
+              <rect class="gh-ph" x="242" y="194" width="120" height="6" rx="3"/>
+              <rect class="mk-bar" x="242" y="194" width="40" height="6" rx="3"/>
+              <text class="gh-tm" x="372" y="201">1/3</text>
+
+              <text class="mk-lbl" x="196" y="55" text-anchor="end">類型</text>
+              <path class="mk-line" d="M202 50 H238"/><circle class="mk-dot" cx="240" cy="50" r="2.5"/>
+              <text class="mk-lbl" x="196" y="89" text-anchor="end">標題</text>
+              <path class="mk-line" d="M202 84 H238"/><circle class="mk-dot" cx="240" cy="84" r="2.5"/>
+              <text class="mk-lbl" x="196" y="117" text-anchor="end">負責人</text>
+              <path class="mk-line" d="M202 112 H238"/><circle class="mk-dot" cx="240" cy="112" r="2.5"/>
+
+              <text class="mk-lbl" x="508" y="117">截止日</text>
+              <path class="mk-line" d="M502 112 H394"/><circle class="mk-dot" cx="392" cy="112" r="2.5"/>
+              <text class="mk-lbl" x="508" y="139">優先級</text>
+              <path class="mk-line" d="M502 134 H319 V126"/><circle class="mk-dot" cx="319" cy="124" r="2.5"/>
+              <text class="mk-lbl" x="508" y="163">近況</text>
+              <path class="mk-line" d="M502 158 H392"/><circle class="mk-dot" cx="390" cy="158" r="2.5"/>
+              <text class="mk-lbl" x="508" y="201">子任務進度</text>
+              <path class="mk-line" d="M502 197 H400"/><circle class="mk-dot" cx="398" cy="197" r="2.5"/>
+            </svg>
+            <figcaption>「部門｜看板」與各組看板的卡片：類型、負責人、優先級、截止日、近況、子任務進度（三個子任務完成一個）。「我的｜看板」的卡片換成顯示組別，不顯示負責人。</figcaption>
+          </figure>
+
+          <p class="keep-next">全部的欄位：</p>
+          <div class="tbl-scroll">
+            <table class="tbl tbl-resp">
+              <colgroup><col style="width:17%"><col style="width:61%"><col style="width:22%"></colgroup>
+              <thead><tr><th>欄位</th><th>填什麼</th><th>必填</th></tr></thead>
+              <tbody>
+                <tr><td class="c-key">標題</td><td data-label="填什麼">做什麼＋對象，例：年終活動頁改版</td><td data-label="必填">是</td></tr>
+                <tr><td class="c-key">類型</td><td data-label="填什麼">專案／任務／例行／子任務</td><td data-label="必填">是</td></tr>
+                <tr><td class="c-key">組別</td><td data-label="填什麼">部門共同／第一組／第二組／第三組</td><td data-label="必填">是</td></tr>
+                <tr><td class="c-key">負責人</td><td data-label="填什麼">一位</td><td data-label="必填">是</td></tr>
+                <tr><td class="c-key">狀態</td><td data-label="填什麼">待辦事項／進行中／等待中／已完成／已暫停／已取消（5.3）</td><td data-label="必填">是</td></tr>
+                <tr><td class="c-key">優先級</td><td data-label="填什麼">緊急／高／中／低（看板照這個順序排）</td><td data-label="必填">是</td></tr>
+                <tr><td class="c-key">開始日</td><td data-label="填什麼">開始動手的日期</td><td data-label="必填">專案、任務、子任務</td></tr>
+                <tr><td class="c-key">截止日</td><td data-label="填什麼">要交付或完成的日期</td><td data-label="必填">是（例行填這一期的）</td></tr>
+                <tr><td class="c-key">季度</td><td data-label="填什麼">截止日所在的季，例：<span class="nw">2026 Q4</span>（在看板的欄位裡填）</td><td data-label="必填">是</td></tr>
+                <tr><td class="c-key">近況</td><td data-label="填什麼">一句話，照「MM/DD 做了什麼／接下來」的格式，<span class="nw">50 字內</span>，卡片上直接看得到</td><td data-label="必填">開始以後</td></tr>
+                <tr><td class="c-key">子任務進度</td><td data-label="填什麼">子任務完成幾個，自動計算</td><td data-label="必填">自動</td></tr>
+                <tr><td class="c-key">背景目的</td><td data-label="填什麼">為什麼做、要達成什麼（寫在工作項目內文）</td><td data-label="必填">專案</td></tr>
+                <tr><td class="c-key">範圍與交付物</td><td data-label="填什麼">要交出什麼，例：活動頁桌機版＋手機版（寫在工作項目內文）</td><td data-label="必填">選填（專案、任務、子任務）</td></tr>
+                <tr><td class="c-key">週期</td><td data-label="填什麼">例行工作多久一次，例：每週一（寫在工作項目內文）</td><td data-label="必填">例行</td></tr>
+                <tr><td class="c-key">近況（詳細）</td><td data-label="填什麼">最新進度幾行，最新的在最上面（寫在工作項目內文）</td><td data-label="必填">專案，開始以後</td></tr>
+                <tr><td class="c-key">附件</td><td data-label="填什麼">連結清單，照「【分類】名稱：連結」寫；檔案可直接拖進內文或留言</td><td data-label="必填">選填</td></tr>
+                <tr><td class="c-key">進度紀錄</td><td data-label="填什麼">每次更新留一則留言，格式見第 7 節</td><td data-label="必填">開始以後</td></tr>
+                <tr><td class="c-key">工作量</td><td data-label="填什麼">大／中／小</td><td data-label="必填">選填</td></tr>
+                <tr><td class="c-key">工作類別</td><td data-label="填什麼">網站／網頁／產品、數據／廣告／SEM、活動／企劃／社群、其他</td><td data-label="必填">選填</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="br-blue">
+          <h3 class="sub" id="s5-3"><span class="sub-n">5.3</span><span>狀態</span></h3>
+          <div class="tbl-scroll tbl-keep">
+            <table class="tbl tbl-resp">
+              <colgroup><col style="width:16%"><col style="width:32%"><col style="width:52%"></colgroup>
+              <thead><tr><th>狀態</th><th>意思</th><th>什麼時候改</th></tr></thead>
+              <tbody>
+                <tr><td class="c-key">待辦事項</td><td data-label="意思">排好了，還沒開始</td><td data-label="什麼時候改">新增時自動</td></tr>
+                <tr><td class="c-key">進行中</td><td data-label="意思">正在做</td><td data-label="什麼時候改">開始動手；關閉的工作項目重新打開時自動</td></tr>
+                <tr><td class="c-key">等待中</td><td data-label="意思">卡住了，在等別人回覆、審核或資料</td><td data-label="什麼時候改">近況寫明在等誰、等什麼</td></tr>
+                <tr><td class="c-key">已完成</td><td data-label="意思">做完並交付</td><td data-label="什麼時候改">做完時改成已完成，工作項目會自動關閉；直接關閉工作項目，狀態也會自動變成已完成</td></tr>
+                <tr><td class="c-key">已暫停</td><td data-label="意思">先停下，之後可能再做</td><td data-label="什麼時候改">手動；近況寫原因</td></tr>
+                <tr><td class="c-key">已取消</td><td data-label="意思">不做了</td><td data-label="什麼時候改">先用「Close as not planned」關閉，等狀態自動變成已完成之後，再改成已取消</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="br-orange">
+          <p class="st-t keep-next">看板會自動做的事（GitHub 內建）</p>
+          <ul class="auto">
+            <li><span class="tag">自動</span><span>工作項目放上看板時，狀態設成「待辦事項」。</span></li>
+            <li><span class="tag">自動</span><span>狀態改成「已完成」，工作項目幾秒內自動關閉。</span></li>
+            <li><span class="tag">自動</span><span>直接關閉工作項目，狀態變成「已完成」。</span></li>
+            <li><span class="tag">自動</span><span>重新打開工作項目，狀態變成「進行中」。</span></li>
+            <li><span class="tag">自動</span><span>看板版面只顯示 <span class="nw">14 天</span>內完成的卡片；更早完成的，在列表與搜尋裡找得到。</span></li>
+          </ul>
+        </div>
+        <aside class="warn">
+          <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <p><b>不做了要兩步，順序不能反</b>：先用「Close as not planned」（GitHub 以「不做了」關閉的方式）關閉，等狀態自動變成已完成，再改成已取消。太早改，會被看板蓋回已完成。</p>
+        </aside>
+      </section>
+
+      <!-- ===================== 6 ===================== -->
+      <section class="sec br-amber" id="s6">
+        <h2 class="sec-h"><span class="sec-n">6</span><span>新增工作項目</span></h2>
+        <p class="lead">在工作項目庫 <span class="code">tasks</span> 用表單開，開好就會自動放上看板。</p>
+
+        <figure class="fig">
+          <svg viewBox="0 0 720 344" style="max-width:792px" role="img" aria-label="工作項目庫 tasks：點 Issues，再點 New issue，選一張表單">
+            <rect class="gh-page" x="0.75" y="0.75" width="718.5" height="342.5" rx="12"/>
+            <path class="gh-band" d="M1.5 13 a11.5 11.5 0 0 1 11.5 -11.5 H707 a11.5 11.5 0 0 1 11.5 11.5 V86 H1.5 z"/>
+            <text class="gh-h" x="24" y="34"><tspan style="font-weight:400;fill:var(--gh-muted)">your-org / </tspan>tasks</text>
+            <text class="gh-mt" x="24" y="73">Code</text>
+            <text class="gh-mt" x="88" y="73" style="font-weight:600">Issues</text>
+            <rect class="gh-ph" x="162" y="64" width="64" height="10" rx="5"/>
+            <rect class="gh-ph" x="240" y="64" width="52" height="10" rx="5"/>
+            <rect class="gh-ph" x="306" y="64" width="58" height="10" rx="5"/>
+            <line class="gh-line" x1="1" y1="86" x2="719" y2="86"/>
+            <rect class="gh-sel" x="82" y="83" width="56" height="3" rx="1.5"/>
+            <rect class="mk-halo" x="78" y="54" width="64" height="28" rx="7"/>
+            <rect class="mk-frame" x="78" y="54" width="64" height="28" rx="7"/>
+
+            <rect class="gh-input" x="24" y="104" width="480" height="32" rx="6"/>
+            <rect class="gh-ph" x="40" y="117" width="140" height="6" rx="3"/>
+            <g class="bx"><rect class="gh-pri" x="560" y="104" width="136" height="32" rx="6"/><text class="gh-prit" x="628" y="125">New issue</text></g>
+            <path class="d-arw" style="stroke:var(--gh-border)" d="M628 140 V156"/>
+
+            <rect class="gh-menu" x="196" y="160" width="500" height="168" rx="12"/>
+            <text class="gh-mt" x="214" y="189" style="font-weight:700">新增專案</text>
+            <text class="gh-tm" x="330" y="189" style="font-size:12.5px">有好幾個步驟、要跨週完成的主線工作，底下會開子任務</text>
+            <line class="gh-line" x1="197" y1="202" x2="695" y2="202"/>
+            <text class="gh-mt" x="214" y="229" style="font-weight:700">新增任務</text>
+            <text class="gh-tm" x="330" y="229" style="font-size:12.5px">一次做得完的單件工作</text>
+            <line class="gh-line" x1="197" y1="242" x2="695" y2="242"/>
+            <text class="gh-mt" x="214" y="269" style="font-weight:700">新增例行工作</text>
+            <text class="gh-tm" x="330" y="269" style="font-size:12.5px">週期性重複的工作，例如週報、月報、例會</text>
+            <line class="gh-line" x1="197" y1="282" x2="695" y2="282"/>
+            <text class="gh-mt" x="214" y="309" style="font-weight:700">新增子任務</text>
+            <text class="gh-tm" x="330" y="309" style="font-size:12.5px">專案或任務底下拆出的步驟，有自己的負責人與時程</text>
+
+            <g class="mk-num" transform="translate(64,42)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">1</text></g>
+            <g class="mk-num" transform="translate(549,93)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">2</text></g>
+            <g class="mk-num" transform="translate(185,149)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">3</text></g>
+          </svg>
+          <figcaption>簡化的示意圖：① 點上方的「Issues」② 點「New issue」③ 選一張表單。</figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li><span class="st-n">1</span><div><p class="st-t">打開 tasks，點「Issues」，再點「New issue」</p><p>Issues 是工作項目的清單，New issue 是新增一張工作項目。</p></div></li>
+          <li><span class="st-n">2</span><div><p class="st-t">選一張表單</p><p>新增專案、新增任務、新增例行工作、新增子任務。表單會自動帶上類型。</p></div></li>
+          <li><span class="st-n">3</span><div><p class="st-t">填內文</p><p>必填只有兩格：新增專案的「背景目的」、新增例行工作的「週期」（例：每週二）。其他格子有就填；近況可以等開始做了再補（第 7 節）。</p></div></li>
+          <li><span class="st-n">4</span><div><p class="st-t">送出</p><p>工作項目會自動放上看板，狀態是「待辦事項」。</p></div></li>
+          <li><span class="st-n">5</span><div><p class="st-t">在右側把欄位填好</p><p>負責人（一位）、組別、優先級、開始日、截止日。例行工作不用填開始日，截止日填這一期要交的日期；季度填截止日所在的季（例：<span class="nw">2026 Q4</span>），在看板的欄位裡填。</p></div></li>
+          <li><span class="st-n">6</span><div><p class="st-t">專案要拆步驟，就開子任務</p><p>在專案的頁面按「Create sub-issue」（建立子任務），子任務會掛在專案底下；子任務的組別跟專案一樣。</p></div></li>
+        </ol>
+
+        <figure class="fig">
+          <svg viewBox="0 0 720 336" style="max-width:792px" role="img" aria-label="工作項目頁面：左邊是內文的段落，右側要填負責人、組別、優先級、開始日、截止日">
+            <rect class="gh-page" x="0.75" y="0.75" width="718.5" height="334.5" rx="12"/>
+            <text class="gh-title" x="24" y="44" style="font-size:20px">年終活動頁改版</text>
+            <rect class="gh-card" x="24" y="64" width="420" height="252" rx="8"/>
+            <text class="gh-h" x="44" y="96">背景目的</text>
+            <rect class="gh-ph" x="44" y="108" width="320" height="7" rx="3.5"/><rect class="gh-ph" x="44" y="122" width="260" height="7" rx="3.5"/>
+            <text class="gh-h" x="44" y="158">範圍與交付物</text>
+            <rect class="gh-ph" x="44" y="170" width="300" height="7" rx="3.5"/>
+            <text class="gh-h" x="44" y="206">近況</text>
+            <rect class="gh-ph" x="44" y="218" width="240" height="7" rx="3.5"/>
+            <text class="gh-h" x="44" y="254">附件</text>
+            <rect class="gh-ph" x="44" y="266" width="200" height="7" rx="3.5"/>
+
+            <rect class="mk-halo" x="460" y="64" width="244" height="264" rx="10"/>
+            <rect class="mk-frame" x="460" y="64" width="244" height="264" rx="10"/>
+            <text class="gh-tmb" x="478" y="88" style="font-size:12.5px">Assignees</text><text class="gh-t" x="478" y="110" style="font-size:14px">同事 A</text>
+            <line class="gh-line" x1="478" y1="124" x2="686" y2="124"/>
+            <text class="gh-tmb" x="478" y="140" style="font-size:12.5px">組別</text><text class="gh-t" x="478" y="162" style="font-size:14px">第一組</text>
+            <line class="gh-line" x1="478" y1="176" x2="686" y2="176"/>
+            <text class="gh-tmb" x="478" y="192" style="font-size:12.5px">優先級</text><text class="gh-t" x="478" y="214" style="font-size:14px">高</text>
+            <line class="gh-line" x1="478" y1="228" x2="686" y2="228"/>
+            <text class="gh-tmb" x="478" y="244" style="font-size:12.5px">開始日</text><text class="gh-t" x="478" y="266" style="font-size:14px">2026-11-19</text>
+            <line class="gh-line" x1="478" y1="280" x2="686" y2="280"/>
+            <text class="gh-tmb" x="478" y="296" style="font-size:12.5px">截止日</text><text class="gh-t" x="478" y="318" style="font-size:14px">2026-12-11</text>
+            <g class="mk-num" transform="translate(449,53)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">5</text></g>
+          </svg>
+          <figcaption>簡化的示意圖：左邊是表單填的內文段落，右側（第 5 步）要填的欄位。</figcaption>
+        </figure>
+
+        <p class="keep-next">四張表單的格子：</p>
+        <div class="tbl-scroll tbl-keep">
+          <table class="tbl tbl-resp">
+            <colgroup><col style="width:24%"><col style="width:76%"></colgroup>
+            <thead><tr><th>表單</th><th>內文的格子</th></tr></thead>
+            <tbody>
+              <tr><td class="c-key">新增專案</td><td data-label="格子">背景目的（必填）、範圍與交付物、近況、附件</td></tr>
+              <tr><td class="c-key">新增任務</td><td data-label="格子">背景目的、範圍與交付物、附件</td></tr>
+              <tr><td class="c-key">新增例行工作</td><td data-label="格子">背景目的、週期（必填）、附件</td></tr>
+              <tr><td class="c-key">新增子任務</td><td data-label="格子">背景目的、範圍與交付物</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <aside class="note">
+          <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p>交給 AI 開更省事：AI 會一次把類型、組別、負責人、優先級、日期、季度與內文填好（第 9 節）。</p>
+        </aside>
+      </section>
+
+      <!-- ===================== 7 ===================== -->
+      <section class="sec br-purple" id="s7">
+        <h2 class="sec-h"><span class="sec-n">7</span><span>更新進度的三件事</span></h2>
+        <p class="lead">不管是自己更新，還是請 AI 幫你更新，每次都做這三件事：</p>
+        <ol class="three">
+          <li><span class="st-n">1</span><b>留一則進度留言</b>照固定格式寫，留下歷程。</li>
+          <li><span class="st-n">2</span><b>改「近況」欄位</b>一句話，照「MM/DD 做了什麼／接下來」的格式，<span class="nw">50 字內</span>，卡片上直接看得到。</li>
+          <li><span class="st-n">3</span><b>狀態有變就改狀態</b>沒變就不動。</li>
+        </ol>
+        <p>類型是專案的，另外更新內文的「近況」段落：新的一行寫在最上面，開頭寫日期，舊的往下留著。</p>
+
+        <h3 class="sub">進度留言的格式</h3>
+        <div class="cmd"><pre><code>**進度更新 MM/DD**
+- 做了：（這次完成了什麼，具體到看得出成果）
+- 接下來：（下一步與預計時間）
+- 需要協助：無</code></pre><button class="copy" type="button" aria-label="複製進度留言的格式">複製</button></div>
+        <p>「需要協助」有就寫「要誰、幫什麼、什麼時候前」；沒有就寫「無」。一則留言只寫一次更新，不把好幾天的進度擠在同一則。</p>
+
+        <h3 class="sub">寫出來的樣子</h3>
+        <div class="cmt" role="img" aria-label="進度留言的例子">
+          <div class="cmt-h">「年終活動頁改版」的進度留言</div>
+          <div class="cmt-b">
+            <p><b>進度更新 12/01</b></p>
+            <ul>
+              <li>做了：手機版首屏完成</li>
+              <li>接下來：下週給設計確認</li>
+              <li>需要協助：無</li>
+            </ul>
+          </div>
+        </div>
+        <p class="field"><span class="k">近況</span><span>12/01 手機版首屏完成／下週給設計確認</span></p>
+        <p>這次狀態還是進行中，所以不用改狀態。</p>
+      </section>
+
+      <!-- ===================== 8 ===================== -->
+      <section class="sec br-coral" id="s8">
+        <h2 class="sec-h"><span class="sec-n">8</span><span>工作紀錄：怎麼看、怎麼匯出</span></h2>
+        <p class="lead">「部門｜工作紀錄」把每個人的工作項目依負責人分開，最近更新的排在最上面，看得到每張的狀態、近況、最後更新（Updated）與完成時間（Closed）。用它看每個人多久更新一次。</p>
+
+        <figure class="fig">
+          <svg viewBox="0 0 720 312" style="max-width:792px" role="img" aria-label="部門｜工作紀錄：名稱旁的小箭頭打開分頁選單，選 Export view data 匯出；Updated 欄的排序箭頭可以把排序反過來">
+            <rect class="gh-page" x="0.75" y="0.75" width="718.5" height="310.5" rx="12"/>
+            <line class="gh-line" x1="1" y1="56" x2="719" y2="56"/>
+            <path class="gh-tab-on" d="M16 56 V26 a6 6 0 0 1 6 -6 H200 a6 6 0 0 1 6 6 V56"/>
+            <g class="gh-ico" transform="translate(30,32)"><rect x="0" y="0" width="12" height="12" rx="2"/><path d="M0 4 H12 M0 8 H12"/></g>
+            <text class="gh-tb" x="50" y="43">部門｜工作紀錄</text>
+            <path class="gh-caret" d="M176 36 h8 l-4 5 z"/>
+            <rect class="mk-halo" x="168" y="27" width="24" height="22" rx="5"/>
+            <rect class="mk-frame" x="168" y="27" width="24" height="22" rx="5"/>
+            <g class="gh-ico" transform="translate(226,32)"><rect x="0" y="0" width="12" height="12" rx="2"/><path d="M4 0 V12 M8 0 V12"/></g>
+            <text class="gh-t" x="246" y="43">部門共同｜看板</text>
+
+            <rect class="gh-menu" x="16" y="64" width="232" height="236" rx="12"/>
+            <text class="gh-mt" x="34" y="97">Rename view</text>
+            <text class="gh-mt" x="34" y="133">Move view</text>
+            <text class="gh-mt" x="34" y="169">Duplicate view</text>
+            <text class="gh-mt" x="34" y="205">Delete view</text>
+            <text class="gh-mt" x="34" y="241">Generate chart</text>
+            <rect class="mk-halo" x="24" y="256" width="216" height="32" rx="7"/>
+            <rect class="mk-frame" x="24" y="256" width="216" height="32" rx="7"/>
+            <text class="gh-mt" x="34" y="277">Export view data</text>
+
+            <rect class="gh-band" x="360" y="72" width="344" height="34"/>
+            <line class="gh-line" x1="360" y1="106" x2="704" y2="106"/>
+            <text class="gh-tb" x="372" y="94">Title</text>
+            <text class="gh-tb" x="548" y="94">Status</text>
+            <text class="gh-tb" x="622" y="94">Updated</text>
+            <path class="gh-ico" d="M683 85 V97 M679 93 L683 97 L687 93"/>
+            <rect class="mk-halo" x="673" y="79" width="20" height="22" rx="5"/>
+            <rect class="mk-frame" x="673" y="79" width="20" height="22" rx="5"/>
+            <text class="gh-tb" x="372" y="125">同事 A</text>
+            <line class="gh-line" x1="360" y1="134" x2="704" y2="134"/>
+            <text class="gh-t" x="372" y="156">年終活動頁改版</text><text class="gh-t" x="548" y="156">進行中</text><rect class="gh-ph" x="622" y="148" width="50" height="7" rx="3.5"/>
+            <line class="gh-line" x1="360" y1="168" x2="704" y2="168"/>
+            <text class="gh-t" x="372" y="190">投放素材 A/B 測試</text><text class="gh-t" x="548" y="190">等待中</text><rect class="gh-ph" x="622" y="182" width="44" height="7" rx="3.5"/>
+            <line class="gh-line" x1="360" y1="202" x2="704" y2="202"/>
+            <text class="gh-tb" x="372" y="221">同事 B</text>
+            <line class="gh-line" x1="360" y1="230" x2="704" y2="230"/>
+            <text class="gh-t" x="372" y="252">會員回購 EDM 系列</text><text class="gh-t" x="548" y="252">進行中</text><rect class="gh-ph" x="622" y="244" width="48" height="7" rx="3.5"/>
+            <line class="gh-line" x1="360" y1="264" x2="704" y2="264"/>
+            <text class="gh-t" x="372" y="286">每週會員數據週報</text><text class="gh-t" x="548" y="286">進行中</text><rect class="gh-ph" x="622" y="278" width="42" height="7" rx="3.5"/>
+
+            <g class="mk-num" transform="translate(193,4)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">1</text></g>
+            <g class="mk-num" transform="translate(2,246)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">2</text></g>
+            <g class="mk-num" transform="translate(682,52)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">3</text></g>
+          </svg>
+          <figcaption>簡化的示意圖：① 名稱旁的小箭頭 ② 選單裡的 Export view data ③ Updated 欄的排序箭頭。</figcaption>
+        </figure>
+
+        <h3 class="sub">要看誰最久沒更新</h3>
+        <p>點「Updated」欄標題旁的排序箭頭（Change sort direction，換排序方向），排序就反過來，最久沒更新的排到最上面（圖上的 ③）。這是臨時調整，不要按 Save view。</p>
+
+        <h3 class="sub">匯出</h3>
+        <ol class="steps">
+          <li><span class="st-n">1</span><div><p>先點「部門｜工作紀錄」分頁。</p></div></li>
+          <li><span class="st-n">2</span><div><p>點它名稱旁的小箭頭（<svg class="caret" viewBox="0 0 10 6" aria-label="▾" role="img"><path d="M0 0 H10 L5 6 z"/></svg>），打開這個分頁的選單（圖上的 ①）。</p></div></li>
+          <li><span class="st-n">3</span><div><p>選「Export view data」（匯出這個分頁的資料），存成 Excel 開得了的檔案（圖上的 ②）。</p></div></li>
+        </ol>
+        <aside class="note">
+          <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p>匯出的是每張工作項目最後一次更新的時間；每一次更新的歷程，在工作項目的進度留言裡。選單裡的其他項目（Rename view、Move view、Duplicate view、Delete view、Generate chart）會改到大家共用的看板，不要動。</p>
+        </aside>
+      </section>
+
+      <!-- ===================== 9 ===================== -->
+      <section class="sec sec-key br-purple" id="s9">
+        <h2 class="sec-h"><span class="sec-n">9</span><span>讓 AI 幫你更新看板</span><span class="key-pill">最重要</span></h2>
+        <p class="lead">你的 AI 可以替你開工作項目、更新進度、改狀態。全部門的 AI 都照同一份操作手冊做，看板上的格式才會一致。照下面的順序準備一次，之後跟 AI 說一句話就好。</p>
+
+        <ol class="flow">
+          <li><span class="st-n">1</span><b>準備一次</b>安裝與登入 <a href="#s9-3">9.3</a>，放一句話進 AI 的設定 <a href="#s9-4">9.4</a></li>
+          <li><span class="st-n">2</span><b>跟 AI 說</b>用一句話交代要更新什麼 <a href="#s9-6">9.6</a></li>
+          <li><span class="st-n">3</span><b>打開卡片確認</b>看留言、近況與狀態 <a href="#s9-8">9.8</a></li>
+        </ol>
+
+        <ol class="idx" aria-label="這一節的順序">
+          <li><a href="#s9-1"><span class="sub-n">9.1</span>AI 讀的手冊在哪裡</a></li>
+          <li><a href="#s9-2"><span class="sub-n">9.2</span>哪些 AI 可以直接更新</a></li>
+          <li><a href="#s9-3"><span class="sub-n">9.3</span>第一次要準備的</a></li>
+          <li><a href="#s9-4"><span class="sub-n">9.4</span>讓 AI 一定讀到手冊</a></li>
+          <li><a href="#s9-5"><span class="sub-n">9.5</span>直接給網址可以嗎</a></li>
+          <li><a href="#s9-6"><span class="sub-n">9.6</span>怎麼跟 AI 說</a></li>
+          <li><a href="#s9-7"><span class="sub-n">9.7</span>AI 會做什麼</a></li>
+          <li><a href="#s9-8"><span class="sub-n">9.8</span>怎麼確認 AI 做對了</a></li>
+          <li><a href="#s9-9"><span class="sub-n">9.9</span>注意</a></li>
+        </ol>
+
+        <h3 class="sub" id="s9-1"><span class="sub-n">9.1</span><span>AI 讀的手冊在哪裡</span></h3>
+        <p>手冊是工作項目庫 <span class="code">tasks</span> 最上層的 <span class="code">AGENTS.md</span>，多數 AI 工具都認這個檔名：<a class="url" href="https://github.com/your-org/tasks/blob/main/AGENTS.md" target="_blank" rel="noopener">https://github.com/your-org/tasks/blob/main/AGENTS.md</a></p>
+        <p>同一層的 <span class="code">CLAUDE.md</span> 是給 Claude Code 的入口，裡面用 <span class="code">@AGENTS.md</span> 把同一份帶進來（Claude Code 官方文件寫的做法），所以讀到的是同一份手冊。</p>
+        <p>在看板上也找得到：點右上角的「Project details」（看板說明），側欄 README 的第一行就是「給 AI 的操作手冊：AGENTS.md」；也可以直接開 <a class="url" href="https://github.com/orgs/your-org/projects/1?pane=info" target="_blank" rel="noopener">https://github.com/orgs/your-org/projects/1?pane=info</a>。<span class="code">tasks</span> 首頁的說明與組織首頁的最上面，也都有手冊的連結。</p>
+
+        <figure class="fig">
+          <svg viewBox="0 0 720 330" style="max-width:792px" role="img" aria-label="看板右上角的 Project details 打開側欄，README 的第一行是給 AI 的操作手冊連結">
+            <rect class="gh-page" x="0.75" y="0.75" width="718.5" height="328.5" rx="12"/>
+            <text class="gh-title" x="24" y="40">部門專案看板</text>
+            <g class="bx"><rect class="gh-btn" x="488" y="18" width="78" height="30" rx="6"/><text class="gh-bt" x="527" y="38">View</text></g>
+            <g class="bx"><rect class="mk-on" x="584" y="18" width="118" height="30" rx="6"/><text class="mk-ont" x="643" y="38">Project details</text></g>
+            <line class="gh-line" x1="1" y1="62" x2="719" y2="62"/>
+            <rect class="gh-ph" x="16" y="76" width="90" height="10" rx="5"/><rect class="gh-ph" x="118" y="76" width="80" height="10" rx="5"/><rect class="gh-ph" x="210" y="76" width="96" height="10" rx="5"/>
+            <rect class="gh-band" x="16" y="104" width="120" height="212" rx="8"/>
+            <rect class="gh-band" x="144" y="104" width="120" height="212" rx="8"/>
+            <rect class="gh-band" x="272" y="104" width="120" height="212" rx="8"/>
+            <rect class="gh-card" x="24" y="132" width="104" height="44" rx="6"/><rect class="gh-card" x="152" y="132" width="104" height="44" rx="6"/><rect class="gh-card" x="152" y="184" width="104" height="44" rx="6"/><rect class="gh-card" x="280" y="132" width="104" height="44" rx="6"/>
+
+            <rect x="404" y="62" width="314.5" height="266.5" fill="#ffffff"/>
+            <line class="gh-line" x1="404" y1="62" x2="404" y2="329"/>
+            <text class="gh-tmb" x="424" y="94" style="font-size:12.5px">Short description</text>
+            <text class="gh-t" x="424" y="118" style="font-size:13.5px">部門共用的專案看板：部門、各組、</text>
+            <text class="gh-t" x="424" y="138" style="font-size:13.5px">我的三層看板、列表與甘特圖</text>
+            <text class="gh-tmb" x="424" y="176" style="font-size:12.5px">README</text>
+            <rect class="mk-halo" x="414" y="182" width="214" height="28" rx="6"/>
+            <rect class="mk-frame" x="414" y="182" width="214" height="28" rx="6"/>
+            <text class="gh-t gh-link" x="424" y="201" style="font-size:13.5px">給 AI 的操作手冊：AGENTS.md</text>
+            <rect class="gh-ph" x="424" y="226" width="250" height="7" rx="3.5"/><rect class="gh-ph" x="424" y="242" width="230" height="7" rx="3.5"/><rect class="gh-ph" x="424" y="258" width="262" height="7" rx="3.5"/><rect class="gh-ph" x="424" y="274" width="200" height="7" rx="3.5"/><rect class="gh-ph" x="424" y="290" width="240" height="7" rx="3.5"/>
+
+            <g class="mk-num" transform="translate(573,7)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">1</text></g>
+            <g class="mk-num" transform="translate(398,171)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">2</text></g>
+          </svg>
+          <figcaption>簡化的示意圖：① 看板右上角的「Project details」② 側欄 README 的第一行就是手冊的連結。</figcaption>
+        </figure>
+
+        <h3 class="sub" id="s9-2"><span class="sub-n">9.2</span><span>哪些 AI 可以直接更新看板</span></h3>
+        <div class="grid2">
+          <div class="card"><div class="card-h"><span class="tag">可以直接更新</span></div><p>能在你電腦上執行指令的 AI 工具，例：Claude Code、Codex（OpenAI 的程式代理工具，會自己讀 <span class="code">AGENTS.md</span>）、Cursor 的代理模式。它們用你登入的 <span class="code">gh</span> 讀手冊、改看板。</p></div>
+          <div class="card br-gray"><div class="card-h"><span class="tag">只能幫你擬稿</span></div><p>網頁版的聊天 AI（例：ChatGPT 網頁版）目前沒辦法照手冊把這個看板完整更新：看板自己的欄位（狀態、季度）用這種方式改不了。可以請它照手冊的格式擬好進度留言，你自己貼上。</p><p>主要用 ChatGPT 的同事，可以改用同一家公司的 Codex。</p></div>
+        </div>
+
+        <h3 class="sub" id="s9-3"><span class="sub-n">9.3</span><span>第一次要準備的（每人一次）</span></h3>
+        <ol class="steps">
+          <li><span class="st-n">1</span><div><p class="st-t">安裝 GitHub CLI</p><p>GitHub CLI（<span class="code">gh</span>）是 GitHub 官方的指令工具，AI 用它來讀寫看板。到官方網站下載安裝：<a class="url" href="https://cli.github.com" target="_blank" rel="noopener">https://cli.github.com</a></p></div></li>
+          <li><span class="st-n">2</span><div><p class="st-t">用自己的 GitHub 帳號登入</p><p>打開終端機（輸入指令的視窗：Windows 用 PowerShell，Mac 用「終端機」），跑下面這一行，照畫面的提示，用<b>自己的</b> GitHub 帳號登入：</p>
+            <div class="cmd"><pre><code>gh auth login</code></pre><button class="copy" type="button" aria-label="複製這一行指令">複製</button></div></div></li>
+          <li><span class="st-n">3</span><div><p class="st-t">給看板的權限</p><p>再跑這一行：</p>
+            <div class="cmd"><pre><code>gh auth refresh -s project</code></pre><button class="copy" type="button" aria-label="複製這一行指令">複製</button></div></div></li>
+        </ol>
+        <aside class="warn">
+          <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <p><b>一定用自己的帳號</b>：看板上會記錄是誰改的，不借用別人的登入。想確認登入的是誰，跑 <span class="code">gh auth status</span>。</p>
+        </aside>
+
+        <h3 class="sub" id="s9-4"><span class="sub-n">9.4</span><span>讓 AI 一定讀到手冊</span></h3>
+        <p>AI 只有在 <span class="code">tasks</span> 的資料夾裡工作時，才會自動讀到手冊。把下面這句放進你的 AI 個人設定（例：Claude Code 的 <span class="code">~/.claude/CLAUDE.md</span>、Codex 的 <span class="code">~/.codex/AGENTS.md</span>），AI 在哪裡都會先讀手冊：</p>
+        <div class="cmd"><pre><code>我在 GitHub 組織 your-org 的專案看板管理工作。要開工作項目、更新進度或改狀態之前，先用 gh api repos/your-org/tasks/contents/AGENTS.md -H "Accept: application/vnd.github.raw" 讀操作手冊，照它做。</code></pre><button class="copy" type="button" aria-label="複製這一句">複製</button></div>
+
+        <h3 class="sub" id="s9-5"><span class="sub-n">9.5</span><span>「直接把網址給 AI 可以嗎？」</span></h3>
+        <p>可以，但要先完成 9.3。<span class="code">tasks</span> 與看板是私人的，AI 要用你登入的 <span class="code">gh</span> 才打得開；沒登入的話，貼網址它也讀不到。</p>
+        <p>給網址時，給 <span class="code">tasks</span> 的網址（<a class="url" href="https://github.com/your-org/tasks" target="_blank" rel="noopener">https://github.com/your-org/tasks</a>），並說「先讀 AGENTS.md 再照做」。最穩的還是 9.4 那一句，裡面已經寫好讀手冊的指令。</p>
+
+        <h3 class="sub" id="s9-6"><span class="sub-n">9.6</span><span>怎麼跟 AI 說</span></h3>
+        <p class="says-h keep-next">例如這樣說：</p>
+        <ul class="says">
+          <li>幫我更新「年終活動頁改版」的進度：首屏完成，下週給設計確認</li>
+          <li>幫我開一個新任務：更新會員介紹頁文案，第一組，優先級高，12/10 截止</li>
+          <li>把「追蹤碼盤點」改成等待中，在等數據組回覆</li>
+          <li>列出我兩週內到期的工作</li>
+        </ul>
+
+        <h3 class="sub" id="s9-7"><span class="sub-n">9.7</span><span>AI 會做什麼</span></h3>
+        <ol class="flow">
+          <li><span class="st-n">1</span><b>先讀手冊</b>讀 <span class="code">AGENTS.md</span>，照裡面的規則做。</li>
+          <li><span class="st-n">2</span><b>查看板的代號</b>欄位與選項在系統裡的編號，寫入時要用。</li>
+          <li><span class="st-n">3</span><b>做三件事</b>留進度留言、改近況、狀態有變就改狀態。</li>
+          <li><span class="st-n">4</span><b>讀回確認</b>再讀一次，確認真的改到了。</li>
+        </ol>
+        <p>進度留言的格式跟第 7 節一樣：「<b>進度更新 MM/DD</b>」加上做了、接下來、需要協助。</p>
+
+        <h3 class="sub" id="s9-8"><span class="sub-n">9.8</span><span>怎麼確認 AI 做對了</span></h3>
+        <p>打開那張卡，看最新的進度留言與近況；再到「我的｜看板」，看卡片有沒有在對的狀態欄。</p>
+
+        <h3 class="sub" id="s9-9"><span class="sub-n">9.9</span><span>注意</span></h3>
+        <ul class="dots">
+          <li>AI 用你的帳號改，看板上記錄的是你。</li>
+          <li>只請 AI 改自己負責的卡。</li>
+        </ul>
+      </section>
+
+      <!-- ===================== 10 ===================== -->
+      <section class="sec br-gray" id="s10">
+        <h2 class="sec-h"><span class="sec-n">10</span><span>常見問題</span></h2>
+        <div class="faq">
+          <div class="faq-i"><p class="faq-q">卡片不見了？</p><div class="faq-a"><p>看板版面只顯示 <span class="nw">14 天</span>內完成的卡片；更早完成的，在列表與搜尋裡找得到。部門與各組的看板也不放子任務，子任務的進度看專案卡片上的子任務進度，或到「部門｜列表」與「我的」分頁看。</p></div></div>
+          <div class="faq-i"><p class="faq-q">改錯了怎麼辦？</p><div class="faq-a"><p>直接改回正確的值就好。卡片有歷程：工作項目會自動記錄修改的經過，打開工作項目就看得到。開錯的工作項目不要刪，照「不做了」的兩步關閉並改成已取消（5.3）。</p></div></div>
+          <div class="faq-i"><p class="faq-q">不小心按了 Save view？</p><div class="faq-a"><p>通知看板管理者，請他把這個分頁的排法改回來。</p></div></div>
+          <div class="faq-i"><p class="faq-q">狀態改了，又變回「待辦事項」？</p><div class="faq-a"><p>看板流程晚一步：剛放上看板的工作項目，看板會在幾秒內把狀態設成待辦事項，蓋掉更早改的值。等看到待辦事項之後，再改一次。</p></div></div>
+          <div class="faq-i"><p class="faq-q">改成「已取消」，又變回「已完成」？</p><div class="faq-a"><p>關閉之後，看板會在幾秒內把狀態改成已完成。等看到已完成之後，再改一次已取消。</p></div></div>
+          <div class="faq-i"><p class="faq-q">為什麼「我的」跟「部門」看到的是同一批卡？</p><div class="faq-a"><p>現在的範例卡負責人都是同一個帳號，所以兩邊是同一批工作項目（「我的｜看板」會多列出子任務）。同事用自己的帳號登入後，「我的」只會出現自己的卡（第 4 節）。</p></div></div>
+          <div class="faq-i"><p class="faq-q">AI 說沒有權限？</p><div class="faq-a"><p>提示少了 project 權限：跑 <span class="code">gh auth refresh -s project</span> 再試一次。提示沒有寫入權限：可能還沒加進組織，找看板管理者。</p></div></div>
+        </div>
+      </section>
+
+      <p class="foot">有問題，找看板管理者。</p>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  function copyText(text, done) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      done(ok);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.copy'), function (btn) {
+    var label = btn.textContent;
+    var timer = null;
+    btn.addEventListener('click', function () {
+      var code = btn.parentNode.querySelector('code');
+      copyText(code.textContent, function (ok) {
+        btn.textContent = ok ? '已複製' : '請手動選取';
+        btn.classList.toggle('is-done', ok);
+        if (timer) { clearTimeout(timer); }
+        timer = setTimeout(function () { btn.textContent = label; btn.classList.remove('is-done'); }, 1800);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

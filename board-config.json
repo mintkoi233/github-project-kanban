@@ -1,0 +1,151 @@
+{
+  "org": "your-org",
+  "repo": "tasks",
+  "project": {
+    "title": "部門專案看板",
+    "short_description": "部門共用的專案看板：部門、各組、我的三層看板、列表與甘特圖",
+    "readme_template": "templates/project-README.md"
+  },
+  "statuses": [
+    {"name": "待辦事項", "color": "GRAY", "description": "排好了，還沒開始"},
+    {"name": "進行中", "color": "BLUE", "description": "正在做"},
+    {"name": "等待中", "color": "ORANGE", "description": "卡住了，在等別人回覆、審核或資料"},
+    {"name": "已完成", "color": "PURPLE", "description": "做完並交付"},
+    {"name": "已暫停", "color": "YELLOW", "description": "先停下，之後可能再做"},
+    {"name": "已取消", "color": "RED", "description": "不做了"}
+  ],
+  "quarter_field": {
+    "name": "季度",
+    "quarters": [
+      {"title": "2026 Q4", "start": "2026-10-01", "days": 92},
+      {"title": "2027 Q1", "start": "2027-01-01", "days": 90},
+      {"title": "2027 Q2", "start": "2027-04-01", "days": 91},
+      {"title": "2027 Q3", "start": "2027-07-01", "days": 92},
+      {"title": "2027 Q4", "start": "2027-10-01", "days": 92}
+    ]
+  },
+  "issue_fields": ["組別", "優先級", "開始日", "截止日", "近況", "工作量"],
+  "issue_types": ["專案", "任務", "例行", "子任務"],
+  "labels": [
+    {"name": "網站／網頁／產品", "color": "d0d7de", "description": "工作類別（選填）"},
+    {"name": "數據／廣告／SEM", "color": "d0d7de", "description": "工作類別（選填）"},
+    {"name": "活動／企劃／社群", "color": "d0d7de", "description": "工作類別（選填）"},
+    {"name": "其他", "color": "d0d7de", "description": "工作類別（選填）"}
+  ],
+  "default_labels_to_remove": ["accessibility", "bug", "documentation", "duplicate", "enhancement", "good first issue", "help wanted", "invalid", "question", "wontfix"],
+  "views": [
+    {
+      "name": "部門｜看板",
+      "layout": "BOARD",
+      "filter": "-status:已取消 -closed:<@today-14d -type:子任務",
+      "fields": ["Title", "Assignees", "優先級", "截止日", "近況", "Sub-issues progress"],
+      "manual": {"column_by": "Status", "group_by": "組別", "slice_by": "Assignees", "sort_by": ["優先級", "截止日"], "add_fields": ["Type"]}
+    },
+    {
+      "name": "部門｜列表",
+      "layout": "TABLE",
+      "filter": "-status:已取消",
+      "fields": ["Title", "Assignees", "Status", "優先級", "開始日", "截止日", "Sub-issues progress", "近況", "Labels", "Updated"],
+      "manual": {"group_by": "組別", "sort_by": ["優先級", "截止日"], "show_hierarchy": true, "add_fields": ["Type"]}
+    },
+    {
+      "name": "部門｜甘特圖",
+      "layout": "ROADMAP",
+      "filter": "-status:已取消 -type:子任務",
+      "fields": [],
+      "manual": {"dates": ["開始日", "截止日"], "zoom": "Quarter", "group_by": "組別", "sort_by": "開始日"}
+    },
+    {
+      "name": "部門｜本季專案",
+      "layout": "TABLE",
+      "filter": "type:專案 季度:@current",
+      "fields": ["Title", "Assignees", "Status", "優先級", "截止日", "Sub-issues progress", "近況"],
+      "manual": {"group_by": "組別", "sort_by": ["優先級", "截止日"], "show_hierarchy": true}
+    },
+    {
+      "name": "部門｜兩週內到期",
+      "layout": "TABLE",
+      "filter": "截止日:<=@today+14d -status:已完成,已取消",
+      "fields": ["Title", "組別", "Assignees", "Status", "優先級", "截止日", "近況"],
+      "manual": {"group_by": "組別", "sort_by": ["截止日", "優先級"], "show_hierarchy": false, "add_fields": ["Type"]}
+    },
+    {
+      "name": "部門｜工作紀錄",
+      "layout": "TABLE",
+      "filter": "-status:已取消",
+      "fields": ["Title", "組別", "Assignees", "Status", "近況", "Updated", "Closed"],
+      "manual": {"group_by": "Assignees", "sort_by": "Updated（新到舊）", "show_hierarchy": false, "add_fields": ["Type"]}
+    },
+    {
+      "name": "部門共同｜看板",
+      "layout": "BOARD",
+      "filter": "組別:部門共同 -status:已取消 -closed:<@today-14d -type:子任務",
+      "fields": ["Title", "Assignees", "優先級", "截止日", "近況", "Sub-issues progress"],
+      "manual": {"column_by": "Status", "group_by": "Assignees", "sort_by": ["優先級", "截止日"], "add_fields": ["Type"]}
+    },
+    {
+      "name": "第一組｜看板",
+      "layout": "BOARD",
+      "filter": "組別:第一組 -status:已取消 -closed:<@today-14d -type:子任務",
+      "fields": ["Title", "Assignees", "優先級", "截止日", "近況", "Sub-issues progress"],
+      "manual": {"column_by": "Status", "group_by": "Assignees", "sort_by": ["優先級", "截止日"], "add_fields": ["Type"]}
+    },
+    {
+      "name": "第二組｜看板",
+      "layout": "BOARD",
+      "filter": "組別:第二組 -status:已取消 -closed:<@today-14d -type:子任務",
+      "fields": ["Title", "Assignees", "優先級", "截止日", "近況", "Sub-issues progress"],
+      "manual": {"column_by": "Status", "group_by": "Assignees", "sort_by": ["優先級", "截止日"], "add_fields": ["Type"]}
+    },
+    {
+      "name": "第三組｜看板",
+      "layout": "BOARD",
+      "filter": "組別:第三組 -status:已取消 -closed:<@today-14d -type:子任務",
+      "fields": ["Title", "Assignees", "優先級", "截止日", "近況", "Sub-issues progress"],
+      "manual": {"column_by": "Status", "group_by": "Assignees", "sort_by": ["優先級", "截止日"], "add_fields": ["Type"]}
+    },
+    {
+      "name": "我的｜看板",
+      "layout": "BOARD",
+      "filter": "assignee:@me -status:已取消 -closed:<@today-14d",
+      "fields": ["Title", "組別", "優先級", "截止日", "近況", "Sub-issues progress"],
+      "manual": {"column_by": "Status", "sort_by": ["優先級", "截止日"], "add_fields": ["Type"]}
+    },
+    {
+      "name": "我的｜列表",
+      "layout": "TABLE",
+      "filter": "assignee:@me -status:已取消",
+      "fields": ["Title", "Status", "組別", "優先級", "開始日", "截止日", "Sub-issues progress", "近況", "Updated"],
+      "manual": {"group_by": "Status", "sort_by": ["優先級", "截止日"], "show_hierarchy": true, "add_fields": ["Type"]}
+    },
+    {
+      "name": "我的｜甘特圖",
+      "layout": "ROADMAP",
+      "filter": "assignee:@me -status:已取消",
+      "fields": [],
+      "manual": {"dates": ["開始日", "截止日"], "zoom": "Month", "sort_by": "開始日"}
+    }
+  ],
+  "extra_repos": [
+    {"name": ".github-private", "description": "組織首頁（只有成員看得到）", "private": true}
+  ],
+  "files": [
+    {"repo": "tasks", "path": ".github/ISSUE_TEMPLATE/01-new-project.yml", "template": "templates/issue-forms/01-new-project.yml"},
+    {"repo": "tasks", "path": ".github/ISSUE_TEMPLATE/02-new-task.yml", "template": "templates/issue-forms/02-new-task.yml"},
+    {"repo": "tasks", "path": ".github/ISSUE_TEMPLATE/03-new-routine.yml", "template": "templates/issue-forms/03-new-routine.yml"},
+    {"repo": "tasks", "path": ".github/ISSUE_TEMPLATE/04-new-subtask.yml", "template": "templates/issue-forms/04-new-subtask.yml"},
+    {"repo": "tasks", "path": ".github/ISSUE_TEMPLATE/config.yml", "template": "templates/issue-forms/config.yml"},
+    {"repo": "tasks", "path": "README.md", "template": "templates/tasks-README.md"},
+    {"repo": "tasks", "path": "AGENTS.md", "template": "templates/tasks-AGENTS.md"},
+    {"repo": "tasks", "path": "CLAUDE.md", "template": "templates/tasks-CLAUDE.md"},
+    {"repo": "tasks", "path": "docs/kanban-guide.pdf", "source": "guide/kanban-guide.pdf"},
+    {"repo": ".github-private", "path": "profile/README.md", "template": "templates/org-profile-README.md"}
+  ],
+  "ui_steps": [
+    "看板設定（Settings）→ Manage access：組織成員的 Base role 設為 Write。",
+    "看板的 Workflows：打開「Auto-add to project」，repository 選 tasks、篩選 is:issue。",
+    "看板的 Workflows：「Item added to project」把 Status 設為「待辦事項」；「Item closed」設為「已完成」；「Item reopened」設為「進行中」；「Auto-archive items」關閉；「Auto-add sub-issues to project」保持開著。",
+    "看板的 Workflows：打開「Auto-close issue」，狀態值選「已完成」（狀態改成「已完成」時，工作項目自動關閉）。",
+    "組織設定 → Member privileges → Base permissions 設為 Write（成員才能編輯 tasks 的工作項目）。"
+  ]
+}

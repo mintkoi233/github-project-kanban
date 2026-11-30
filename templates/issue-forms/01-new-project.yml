@@ -1,0 +1,37 @@
+name: 新增專案
+description: 有好幾個步驟、要跨週完成的主線工作，底下會開子任務
+type: 專案
+projects: ["{{org}}/{{project_number}}"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        送出後，在右側把「組別、優先級、開始日、截止日」填好；要拆步驟就在這張工作項目底下按「Create sub-issue」開子任務。
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景目的
+      description: 為什麼要做、要達成什麼
+      placeholder: 例：年終活動頁要在 12 月上線，目標是讓舊會員回來參加活動
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 範圍與交付物
+      description: 要交出什麼、做到哪裡算完成
+      placeholder: 例：電腦版與手機版活動頁各一頁、活動規則文案
+  - type: textarea
+    id: recent
+    attributes:
+      label: 近況
+      description: 最新進度寫在最上面，一行一則，開頭寫日期；之後由負責人或他的 AI 更新
+      placeholder: 例：11/29 確認需求，接下來畫 Wireframe
+  - type: textarea
+    id: attachments
+    attributes:
+      label: 附件
+      description: 一行一個連結，照「【分類】名稱：連結」寫；檔案可以直接拖進來
+      placeholder: |
+        - 【資料彙整】共用雲端：https://
+        - 【設計稿】電腦版第 1 版：https://

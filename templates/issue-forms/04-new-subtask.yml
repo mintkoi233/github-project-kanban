@@ -1,0 +1,22 @@
+name: 新增子任務
+description: 專案或任務底下拆出的步驟，有自己的負責人與時程
+type: 子任務
+projects: ["{{org}}/{{project_number}}"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        建議從所屬專案的頁面按「Create sub-issue」開，會自動掛在專案底下。送出後在右側填好「組別（跟所屬專案一樣）、優先級、開始日、截止日」。
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景目的
+      description: 這一步要做什麼
+      placeholder: 例：畫手機版 Wireframe，給設計師參考
+    validations:
+      required: false
+  - type: textarea
+    id: scope
+    attributes:
+      label: 範圍與交付物
+      description: 要交出什麼

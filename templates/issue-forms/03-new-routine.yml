@@ -1,0 +1,32 @@
+name: 新增例行工作
+description: 週期性重複的工作，例如週報、月報、例會
+type: 例行
+projects: ["{{org}}/{{project_number}}"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        送出後，在右側把「組別、優先級、截止日」填好；截止日填這一期要交的日期。
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景目的
+      description: 這份例行工作在做什麼、給誰用
+      placeholder: 例：每週整理上週的數據，週二交給組內討論
+    validations:
+      required: false
+  - type: input
+    id: cycle
+    attributes:
+      label: 週期
+      description: 多久做一次、哪一天交
+      placeholder: 例：每週二
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: 附件
+      description: 一行一個連結，照「【分類】名稱：連結」寫
+      placeholder: |
+        - 【資料彙整】報表：https://
