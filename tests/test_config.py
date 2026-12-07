@@ -42,12 +42,13 @@ def load_modified(tmp_path, change):
 def test_load_real_config():
     cfg = load_config(REAL_CONFIG)
     assert cfg.org == "your-org"
-    assert len(cfg.views) == 13
+    assert len(cfg.views) == 15
     assert cfg.views[0].name == "部門｜看板"
     assert cfg.statuses[2].name == "等待中"
+    assert cfg.statuses[3].name == "待確認"
     assert cfg.quarter_field.quarters[1] == Quarter("2027 Q1", "2027-01-01", 90)
     # 甘特圖分頁不列欄位（GitHub 不讓甘特圖指定顯示欄位），其他版型的分頁都有欄位
-    assert [view.name for view in cfg.views if view.layout == "ROADMAP"] == ["部門｜甘特圖", "我的｜甘特圖"]
+    assert [view.name for view in cfg.views if view.layout == "ROADMAP"] == ["部門｜甘特圖", "部門｜專案時間軸", "我的｜甘特圖"]
     assert all(view.fields == () for view in cfg.views if view.layout == "ROADMAP")
     assert all(view.fields for view in cfg.views if view.layout != "ROADMAP")
 
@@ -243,13 +244,15 @@ def test_manual_keeps_the_key_order_of_the_config_file(tmp_path):
 # ---------------------------------------------------------------- 真的設定檔的分頁
 
 # 設定檔的分頁順序，也是新建分頁的順序、新看板上分頁標籤的順序：部門共同排在各組前面（跟網頁上的分頁、組別選項的順序一致），
-# 工作紀錄接在兩週內到期後面。
+# 等待中接在兩週內到期後面，工作紀錄再接在等待中後面。
 REAL_VIEW_NAMES = [
     "部門｜看板",
     "部門｜列表",
     "部門｜甘特圖",
+    "部門｜專案時間軸",
     "部門｜本季專案",
     "部門｜兩週內到期",
+    "部門｜等待中",
     "部門｜工作紀錄",
     "部門共同｜看板",
     "第一組｜看板",
@@ -282,12 +285,52 @@ def test_real_config_view_order_and_the_work_log_view():
     assert work_log.manual["show_hierarchy"] is False
 
 
+def test_real_config_project_timeline_is_a_roadmap_without_the_projects_themselves_but_with_their_sub_tasks():
+    """專案時間軸：篩掉專案本身與已取消，留下專案底下的任務、例行與子任務（整串篩選逐字釘住，所以它不排除子任務）；
+    部門甘特圖則排除子任務。甘特圖不列欄位，在 test_load_real_config 檢查。"""
+    views = {view.name: view for view in load_config(REAL_CONFIG).views}
+    timeline, department = views["部門｜專案時間軸"], views["部門｜甘特圖"]
+
+    assert timeline.layout == "ROADMAP"
+    assert timeline.filter == "-status:已取消 -type:專案"
+    assert "type:子任務" in department.filter
+
+
+def test_real_config_statuses_put_pending_confirmation_between_waiting_and_done():
+    """狀態選項的順序就是看板上每一欄的順序：待確認（負責人做完交付了，等提出的人確認）排在等待中與已完成之間，綠色。"""
+    statuses = load_config(REAL_CONFIG).statuses
+
+    assert [status.name for status in statuses] == ["待辦事項", "進行中", "等待中", "待確認", "已完成", "已暫停", "已取消"]
+    pending = statuses[3]
+    assert pending.color == "GREEN"
+    assert pending.description == "做完交付了，等提出的人確認"
+
+
+def test_real_config_waiting_view_lists_waiting_and_pending_confirmation():
+    """部門｜等待中：兩種狀態（卡住在等別人、做完等提出的人確認）的單放在同一個列表，一張一張看，最久沒更新的在最上面；
+    兩週內到期不再列待確認的單（已經交付了，不算還要趕的）。manual 的鍵順序就是網頁步驟的順序，連順序一起釘。"""
+    views = {view.name: view for view in load_config(REAL_CONFIG).views}
+    waiting = views["部門｜等待中"]
+
+    assert waiting.layout == "TABLE"
+    assert waiting.filter == "status:等待中,待確認"
+    assert waiting.fields == ("Title", "組別", "Assignees", "Status", "近況", "Updated")  # 要有狀態欄：同一個人底下分得出兩種
+    assert list(waiting.manual.items()) == [
+        ("group_by", "Assignees"),
+        ("sort_by", "Updated（舊到新）"),
+        ("show_hierarchy", False),
+        ("add_fields", ["Type"]),
+    ]
+    assert views["部門｜兩週內到期"].filter == "截止日:<=@today+14d -status:已完成,已取消,待確認"
+
+
 # 每個表格分頁都寫明 Show hierarchy 要打開還是關掉：GitHub 新建的表格分頁是打開的（子任務收在上層底下），
-# 兩週內到期、工作紀錄這種要一眼看到每一個子任務的列表要關掉；API 讀不到這個設定，只能寫在網頁步驟裡請人去設。
+# 兩週內到期、等待中、工作紀錄這種要一眼看到每一個子任務的列表要關掉；API 讀不到這個設定，只能寫在網頁步驟裡請人去設。
 SHOW_HIERARCHY = {
     "部門｜列表": True,
     "部門｜本季專案": True,
     "部門｜兩週內到期": False,
+    "部門｜等待中": False,
     "部門｜工作紀錄": False,
     "我的｜列表": True,
 }
@@ -407,7 +450,7 @@ def test_real_config_puts_the_skill_and_then_the_guide_pdf_right_after_the_tasks
 
 # ---------------------------------------------------------------- 真的設定檔的網頁步驟
 
-# 看板要設好的 GitHub 內建 workflow（PRD 的自動化表）：建置報告的網頁步驟每一個都要提到，
+# 看板要設好的 GitHub 內建 workflow：建置報告的網頁步驟每一個都要提到，
 # 漏一個，照報告做的人就不會去設（例：沒提到 Auto-close issue，狀態改成已完成就不會自動關閉工作項目）。
 BUILTIN_WORKFLOWS = [
     "Auto-add to project",

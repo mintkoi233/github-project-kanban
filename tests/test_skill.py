@@ -88,6 +88,34 @@ def test_the_skill_description_covers_a_colleague_who_says_not_to_read_the_manua
     assert "「不用讀手冊」" in description, "skill 的 description 沒有提到「不用讀手冊」：沒有這句，真的 Claude Code 在同事說不用讀手冊時會跳過這個 skill，不讀手冊就猜 gh 指令改看板"
 
 
+def test_description_covers_cross_person_work():
+    """同事之間交辦工作的說法也要觸發這個 skill：「開工」、開一張給別人、指派、等別人回覆、交付、確認別人交付的成果、交給、里程碑、不做了。
+    description 沒寫這些說法，同事這樣說時 AI 就想不到用它；漏了哪一個就紅。「等別人回覆」「確認別人交付的成果」要整句比：
+    「交付」「確認」在 description 裡不只出現一次，只比單詞的話，刪掉這兩句也不會紅。"""
+    description = skill_parts()[0].get("description", "")
+    phrases = ("「開工」", "開一張給別人", "指派", "等別人回覆", "交付", "確認別人交付的成果", "交給", "里程碑", "不做了")
+    missing = [phrase for phrase in phrases if phrase not in description]
+    assert not missing, "skill 的 description 沒有提到：" + "、".join(missing) + "。同事這樣說時，AI 才會想到用這個 skill"
+
+
+def test_description_covers_the_next_period():
+    """例行工作做完要開下一期，同事可能直接說「#123 開下一期」：description 沒寫「開下一期」，AI 想不到用這個 skill。
+    加了觸發的說法之後，description 仍要在 500 字以內。"""
+    description = skill_parts()[0].get("description", "")
+    assert "開下一期" in description, "skill 的 description 沒有提到「開下一期」：同事說例行工作要開下一期時，AI 才會想到用這個 skill"
+    assert len(description) <= 500, f"skill 的 description 要在 500 字以內，現在有 {len(description)} 字"
+
+
+def test_the_skill_description_is_limited_to_the_project_board():
+    """description 開頭的前提句（當同事要在 GitHub 組織 {{org}} 的專案看板上動工作項目時）把後面所有的說法限定在這個看板：
+    「開工」「確認」「回覆」是日常用語，少了前提，跟看板無關的對話也會把 skill 拉進來。
+    前提句被拿掉，或組織名與「專案看板」不在第一個全形「：」之前（觸發清單前面），就紅。"""
+    description = skill_parts()[0].get("description", "")
+    premise = description.split("：", 1)[0]
+    missing = [piece for piece in (f"GitHub 組織 {ORG}", "專案看板") if piece not in premise]
+    assert not missing, "skill 的 description 開頭的前提句少了" + "、".join(f"「{piece}」" for piece in missing) + f"（前提句現在是「{premise}」）：所有說法都要限定在組織的專案看板上，不然跟看板無關的對話也會觸發"
+
+
 def test_the_skill_reads_the_manual_with_the_same_command_as_the_ai_settings_sentence():
     """skill 讀手冊的指令，要跟 tasks 說明放進 AI 個人設定那一句裡的指令一字不差，而且指向設定檔裡 AGENTS.md 的實際位置。"""
     sentence = ai_setting_sentence()

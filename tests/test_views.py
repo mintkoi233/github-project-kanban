@@ -174,7 +174,7 @@ def test_creates_remaining_views_with_filter_and_fields():
     # 每個新分頁建好之後，用它新拿到的 id 再補一次篩選；新分頁加上改名的 View 1，每個分頁各更新一次
     assert len(sent(fake, "updateProjectV2View")) == len(CFG.views)
     due_id = fake.new_view_ids["部門｜兩週內到期"]
-    assert update_inputs(fake, due_id) == [{"viewId": due_id, "filter": "截止日:<=@today+14d -status:已完成,已取消"}]
+    assert update_inputs(fake, due_id) == [{"viewId": due_id, "filter": "截止日:<=@today+14d -status:已完成,已取消,待確認"}]
     for spec in CFG.views[1:]:
         view_id = fake.new_view_ids[spec.name]
         assert update_inputs(fake, view_id) == [{"viewId": view_id, "filter": spec.filter}]
@@ -800,10 +800,12 @@ def test_manual_steps_text():
     assert steps[-1] == LAST_STEP
     # 每一項照設定檔 manual 的鍵順序寫
     assert "分頁「部門｜甘特圖」：甘特圖日期：開始日 → 截止日、刻度：Quarter、橫列分組依 組別、排序依 開始日" in steps
+    assert "分頁「部門｜專案時間軸」：甘特圖日期：開始日 → 截止日、刻度：Month、橫列分組依 Parent issue、排序依 開始日、標記：Milestones" in steps
     assert "分頁「部門｜看板」：欄位依 Status、橫列分組依 組別、左側切片依 Assignees、排序依 優先級、截止日、另外加欄位 Type" in steps
     assert "分頁「部門｜列表」：橫列分組依 組別、排序依 優先級、截止日、打開 Show hierarchy、另外加欄位 Type" in steps
     assert "分頁「部門｜本季專案」：橫列分組依 組別、排序依 優先級、截止日、打開 Show hierarchy" in steps
     assert "分頁「部門｜兩週內到期」：橫列分組依 組別、排序依 截止日、優先級、關掉 Show hierarchy、另外加欄位 Type" in steps
+    assert "分頁「部門｜等待中」：橫列分組依 Assignees、排序依 Updated（舊到新）、關掉 Show hierarchy、另外加欄位 Type" in steps
     assert "分頁「部門｜工作紀錄」：橫列分組依 Assignees、排序依 Updated（新到舊）、關掉 Show hierarchy、另外加欄位 Type" in steps
     # 每個分頁各一行，照設定檔的順序
     view_lines = steps[1 + len(CFG.ui_steps) : -1]
@@ -867,7 +869,14 @@ def test_manual_steps_of_the_real_config_say_show_hierarchy_for_every_table_view
     steps = manual_steps(CFG, "https://github.com/orgs/your-org/projects/1")
     lines = {line.split("：")[0]: line for line in steps[1 + len(CFG.ui_steps) : -1]}
     on, off = "打開 Show hierarchy", "關掉 Show hierarchy"
-    wanted = {"部門｜列表": on, "部門｜本季專案": on, "部門｜兩週內到期": off, "部門｜工作紀錄": off, "我的｜列表": on}
+    wanted = {
+        "部門｜列表": on,
+        "部門｜本季專案": on,
+        "部門｜兩週內到期": off,
+        "部門｜等待中": off,
+        "部門｜工作紀錄": off,
+        "我的｜列表": on,
+    }
 
     assert {spec.name for spec in CFG.views if spec.layout == "TABLE"} == set(wanted)  # 表格分頁一個不漏、不多
     for spec in CFG.views:
@@ -883,6 +892,7 @@ def test_manual_steps_of_the_real_config_say_show_hierarchy_for_every_table_view
         ("slice_by", "左側切片依 "),
         ("sort_by", "排序依 "),
         ("zoom", "刻度："),
+        ("markers", "標記："),
     ],
 )
 def test_manual_steps_name_every_item_when_a_value_is_a_list(key, phrase):

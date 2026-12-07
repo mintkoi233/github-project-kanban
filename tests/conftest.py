@@ -1,10 +1,11 @@
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 import pytest
 
-# 讓測試找得到 kanban 套件與 tests.fake_gh：把 03-看板建置 放進 sys.path。
+# 讓測試找得到 kanban 套件與 tests.fake_gh：把專案最上層的資料夾放進 sys.path。
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -25,3 +26,17 @@ def block_real_gh(monkeypatch):
         return real_run(args, *rest, **kwargs)
 
     monkeypatch.setattr(subprocess, "run", run)
+
+
+@pytest.fixture(autouse=True)
+def block_real_network(monkeypatch):
+    """測試絕不連網：誰呼叫 urllib.request.urlopen 就直接紅。
+
+    要測 HTTP 的測試自己用 monkeypatch 換掉 urllib.request.urlopen；
+    被測的程式也要用 urllib.request.urlopen(...) 這個寫法呼叫，換掉才換得到。
+    """
+
+    def blocked(*args, **kwargs):
+        raise AssertionError("測試不可以連網：請用假的物件換掉它")
+
+    monkeypatch.setattr(urllib.request, "urlopen", blocked)

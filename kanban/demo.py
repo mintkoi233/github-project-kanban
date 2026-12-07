@@ -15,7 +15,7 @@ from pathlib import Path
 
 from .config import BoardConfig, LabelSpec, Quarter
 
-RECENT_LIMIT = 50  # 「近況」欄位的字數上限（PRD 的欄位表：MM/DD 做了什麼／接下來，50 字內）
+RECENT_LIMIT = 50  # 「近況」欄位的字數上限（手冊的欄位表：MM/DD 做了什麼／接下來，50 字內）
 TODAY_MARK = "{today}"  # 檔案裡寫這個，載入時換成今天的 MM/DD
 FIELD_KEYS = ("group", "priority", "effort", "start", "due", "recent")  # field_names 要列的欄位
 

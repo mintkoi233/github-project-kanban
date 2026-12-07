@@ -327,7 +327,7 @@ def test_status_replaced_when_unused():
     assert variables["input"]["fieldId"] == "F_STATUS"
     options = variables["input"]["singleSelectOptions"]
     assert [o["name"] for o in options] == [spec.name for spec in CFG.statuses]
-    assert len(options) == 6
+    assert len(options) == 7
     assert [o["color"] for o in options] == [spec.color for spec in CFG.statuses]
     assert [o["description"] for o in options] == [spec.description for spec in CFG.statuses]
     assert all("id" not in o for o in options)  # 舊的三個名字都不在新名單裡，沒有 id 可以帶
@@ -348,7 +348,40 @@ def test_status_keeps_ids_for_same_names():
     first = CFG.statuses[0]
     # 同名的舊選項原地更新（帶原本的 id）：卡片上已經選的狀態不會掉
     assert options[0] == {"id": "A", "name": first.name, "color": first.color, "description": first.description}
-    assert [o.get("id") for o in options] == ["A", None, None, "D", None, None]
+    assert [o.get("id") for o in options] == ["A", None, None, None, "D", None, None]
+
+
+def test_status_adds_pending_confirmation_and_keeps_every_old_id():
+    """看板上已經是舊的六個選項（各有 id，每個狀態上都有卡片）：加「待確認」時，六個舊選項都帶原本的 id，卡片上選的狀態一張都不會掉；
+    只有「待確認」是新的、沒有 id；沒有任何選項被拿掉，所以不會被擋下來。"""
+    old = [
+        option("S_TODO", "待辦事項", "GRAY", "排好了，還沒開始"),
+        option("S_PROG", "進行中", "BLUE", "正在做"),
+        option("S_WAIT", "等待中", "ORANGE", "卡住了，在等別人回覆、審核或資料"),
+        option("S_DONE", "已完成", "PURPLE", "做完並交付"),
+        option("S_HOLD", "已暫停", "YELLOW", "先停下，之後可能再做"),
+        option("S_DROP", "已取消", "RED", "不做了"),
+    ]
+    cards = ["待辦事項", "進行中", "等待中", "已完成", "已暫停", "已取消"]
+    fake = make_fake([board(fields=board_fields(status_options=old), cards=cards)])
+    report = Report()
+    ensure_status(fake, CFG, read(fake), report, False)
+
+    (variables,) = sent(fake, "updateProjectV2Field")
+    options = variables["input"]["singleSelectOptions"]
+    assert [o["name"] for o in options] == ["待辦事項", "進行中", "等待中", "待確認", "已完成", "已暫停", "已取消"]  # 照設定檔七個的順序
+    assert {o["name"]: o.get("id") for o in options} == {
+        "待辦事項": "S_TODO",
+        "進行中": "S_PROG",
+        "等待中": "S_WAIT",
+        "待確認": None,
+        "已完成": "S_DONE",
+        "已暫停": "S_HOLD",
+        "已取消": "S_DROP",
+    }
+    pending = options[3]
+    assert (pending["color"], pending["description"]) == ("GREEN", "做完交付了，等提出的人確認")
+    assert len(report.changed) == 1 and report.failed == []  # 沒有被擋
 
 
 @pytest.mark.parametrize("dry", [False, True])

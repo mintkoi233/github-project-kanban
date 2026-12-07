@@ -686,6 +686,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
   thead { display: table-header-group; }
   a { text-decoration: none; }
   .foot { margin-top: 36px; }
+  /* Chrome ignores break-after: avoid on a flex container, which can leave a chapter heading alone at the foot of a page;
+     in print the heading is a plain block with inline boxes (same size and spacing as on screen), so the rule works */
+  .sec-h { display: block; }
+  .sec-h > * { display: inline-block; vertical-align: middle; }
+  .sec-h > * + * { margin-left: 14px; }
+  .sec-h .sec-n { display: inline-grid; }
 }
 </style>
 </head>
@@ -705,7 +711,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
       <ol>
         <li class="br-indigo"><a href="#s1"><span class="toc-n">1</span><span>看板是什麼、從哪裡進去</span></a></li>
         <li class="br-pink"><a href="#s2"><span class="toc-n">2</span><span>如何加入新成員</span></a></li>
-        <li class="br-coral"><a href="#s3"><span class="toc-n">3</span><span><span class="nw">13 個</span>分頁各看什麼</span></a></li>
+        <li class="br-coral"><a href="#s3"><span class="toc-n">3</span><span><span class="nw">15 個</span>分頁各看什麼</span></a></li>
         <li class="br-coral"><a href="#s4"><span class="toc-n">4</span><span>「我的」分頁：共用還是各自的？</span></a></li>
         <li class="br-sky"><a href="#s5"><span class="toc-n">5</span><span>工作項目：類型、欄位、狀態</span></a></li>
         <li class="br-amber"><a href="#s6"><span class="toc-n">6</span><span>新增工作項目</span></a></li>
@@ -735,7 +741,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
           <li><b>組織（Organization）</b>：部門在 GitHub 上的共用空間，名稱是 <span class="code">your-org</span>，只有成員看得到裡面的東西。</li>
           <li><b>工作項目庫（Repository）</b>：名稱是 <span class="code">tasks</span>，所有工作項目都開在這裡。</li>
           <li><b>工作項目（Issue）</b>：一件要做的事，例如一個專案、一個任務。</li>
-          <li><b>看板（Project）</b>：「部門專案看板」，用 <span class="nw">13 個</span>分頁把工作項目排成看板、列表與甘特圖。</li>
+          <li><b>看板（Project）</b>：「部門專案看板」，用 <span class="nw">15 個</span>分頁把工作項目排成看板、列表與甘特圖。</li>
         </ul>
 
         <figure class="fig">
@@ -760,7 +766,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
               <rect class="d-box" x="380" y="136" width="270" height="134" rx="12"/>
               <text class="d-t1s" x="398" y="166">看板「部門專案看板」</text>
               <text class="d-t3" x="398" y="186">Project</text>
-              <text class="d-t2" x="398" y="214"><tspan class="nw">13 個</tspan>分頁看進度</text>
+              <text class="d-t2" x="398" y="214"><tspan class="nw">15 個</tspan>分頁看進度</text>
               <text class="d-t2" x="398" y="236">狀態與季度在這裡改</text>
               <text class="d-t2" x="398" y="258">看板說明（Project details）</text>
             </g>
@@ -828,8 +834,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
           <li><span class="st-n">1</span><div><p class="st-t">打開組織的 People 頁面</p><p>People 是組織的成員名單：<a class="url" href="https://github.com/orgs/your-org/people" target="_blank" rel="noopener">https://github.com/orgs/your-org/people</a></p></div></li>
           <li><span class="st-n">2</span><div><p class="st-t">點右上角綠色的「Invite member」</p><p>Invite member 是邀請成員，點了會跳出「Invite a member to 你的組織名稱」的視窗。</p></div></li>
           <li><span class="st-n">3</span><div><p class="st-t">輸入對方的 GitHub 帳號名稱或 email</p><p>對方還沒有帳號的話，請他先免費註冊（2.2 第 1 步）。</p></div></li>
-          <li><span class="st-n">4</span><div><p class="st-t">角色選「Member」</p><p>Member 是一般成員。</p></div></li>
-          <li><span class="st-n">5</span><div><p class="st-t">送出邀請</p><p>對方會收到 email 與 GitHub 的通知，接受之後就是成員（2.2）。</p></div></li>
+          <li><span class="st-n">4</span><div><p class="st-t">角色選「Member」或「Owner」</p><p>Member 是一般成員。要能替已經開好的工作項目指派或換負責人的人（例：主管、小組長）選「Owner」，也就是組織擁有者。Owner 有整個組織的管理權限，只給需要的人。</p></div></li>
+          <li><span class="st-n">5</span><div><p class="st-t">在 Teams 勾他所在的組</p><p>同一頁的 Teams 會列出組織裡的組（Team，GitHub 組織裡的小組，用一個名字就能 @ 整組），勾他所在的那一組。AI 靠 Team 找到每一組的人，沒勾的話，這三件事會漏掉他：有人 @ 整組時他收不到通知；主管或小組長指派工作時，列出的組員裡沒有他；他說「開工」時，看不到他那一組被 @ 的工作項目。忘了勾的話：對方接受邀請之前，到 People 頁面的 Invitations 找到這封邀請，按 Edit invitation 補勾；他已經加入了，就到那一組的 Team 頁面，按「Add a member」把他加進去。</p></div></li>
+          <li><span class="st-n">6</span><div><p class="st-t">送出邀請</p><p>對方會收到 email 與 GitHub 的通知，接受之後就是成員（2.2）。</p></div></li>
         </ol>
 
         <h3 class="sub" id="s2-2"><span class="sub-n">2.2</span><span>新成員：第一次打開</span></h3>
@@ -843,9 +850,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
 
       <!-- ===================== 3 ===================== -->
       <section class="sec br-coral" id="s3">
-        <h2 class="sec-h"><span class="sec-n">3</span><span><span class="nw">13 個</span>分頁各看什麼</span></h2>
+        <h2 class="sec-h"><span class="sec-n">3</span><span><span class="nw">15 個</span>分頁各看什麼</span></h2>
         <p class="lead">分頁名稱一律是「範圍｜版面」：先選範圍（部門、各組、我的），再選版面。</p>
-        <p>版面有三種：<b>看板</b>（Board，一欄一個狀態的卡片牆）、<b>列表</b>（Table，像試算表一樣一列一張）、<b>甘特圖</b>（Roadmap，把開始日到截止日畫成長條）。</p>
+        <p>版面有四種：<b>看板</b>（Board，一欄一個狀態的卡片牆）、<b>列表</b>（Table，像試算表一樣一列一張）、<b>甘特圖</b>（Roadmap，把開始日到截止日畫成長條）、<b>專案時間軸</b>（也是甘特圖，一個專案一組，看專案底下每件工作的時程）。</p>
 
         <figure class="fig fig-legend">
           <svg viewBox="0 0 760 384" style="max-width:836px" role="img" aria-label="看板頁面示意：分頁列、分頁選單的小箭頭、View 按鈕、Project details 按鈕、左側負責人清單">
@@ -864,10 +871,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
             <text class="gh-t" x="200" y="89">部門｜列表</text>
             <g class="gh-ico" transform="translate(282,78)"><path d="M0 2 H7 M3 6 H12 M1 10 H9"/></g>
             <text class="gh-t" x="302" y="89">部門｜甘特圖</text>
-            <g class="gh-ico" transform="translate(398,78)"><rect x="0" y="0" width="12" height="12" rx="2"/><path d="M0 4 H12 M0 8 H12"/></g>
-            <text class="gh-t" x="418" y="89">部門｜本季專案</text>
-            <g class="gh-ico" transform="translate(528,78)"><rect x="0" y="0" width="12" height="12" rx="2"/><path d="M0 4 H12 M0 8 H12"/></g>
-            <text class="gh-t" x="548" y="89">部門｜兩週內到期</text>
+            <g class="gh-ico" transform="translate(398,78)"><path d="M0 2 H7 M3 6 H12 M1 10 H9"/></g>
+            <text class="gh-t" x="418" y="89">部門｜專案時間軸</text>
+            <g class="gh-ico" transform="translate(540,78)"><rect x="0" y="0" width="12" height="12" rx="2"/><path d="M0 4 H12 M0 8 H12"/></g>
+            <text class="gh-t" x="560" y="89">部門｜本季專案</text>
             <rect x="600" y="64" width="158" height="36" fill="url(#f3fade)"/>
             <path class="mk-line" d="M16 110 V116 H744 V110"/>
 
@@ -905,7 +912,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
             <g class="mk-num" transform="translate(6,162)"><rect width="22" height="22" rx="6"/><text x="11" y="15.5">5</text></g>
           </svg>
           <ol class="legend">
-            <li><span class="mk">1</span><span><b>分頁列</b>：<span class="nw">13 個</span>分頁，點名稱就切換。</span></li>
+            <li><span class="mk">1</span><span><b>分頁列</b>：<span class="nw">15 個</span>分頁，點名稱就切換。</span></li>
             <li><span class="mk">2</span><span><b>分頁名稱旁的小箭頭（<svg class="caret" viewBox="0 0 10 6" aria-label="▾" role="img"><path d="M0 0 H10 L5 6 z"/></svg>）</b>：這個分頁的選單，匯出就在這裡（第 8 節）。</span></li>
             <li><span class="mk">3</span><span><b>View</b>：這個分頁的排法，例如要顯示哪些欄位、怎麼分組、怎麼排序（第 4 節）。</span></li>
             <li><span class="mk">4</span><span><b>Project details</b>：看板說明，裡面有給 AI 的手冊連結（第 9 節）。</span></li>
@@ -914,7 +921,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
           <figcaption>簡化的示意圖，不是真實截圖；畫的是「部門｜看板」：欄是狀態、橫列是組別，卡片是工作項目。</figcaption>
         </figure>
 
-        <h3 class="sub">部門（6 個）</h3>
+        <h3 class="sub">部門（8 個）</h3>
         <div class="grid2">
           <div class="card"><div class="card-h"><span class="card-t">部門｜看板</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18"/></svg>看板</span></div>
             <p><span class="k">看什麼</span>全部門現在在做什麼。不含子任務與已取消，完成的只留 <span class="nw">14 天</span>。</p>
@@ -925,12 +932,18 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
           <div class="card"><div class="card-h"><span class="card-t">部門｜甘特圖</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M8 12h12M5 18h10"/></svg>甘特圖</span></div>
             <p><span class="k">看什麼</span>全部門的時程，不含子任務與已取消。</p>
             <p><span class="k">怎麼排</span>依組別分組、照開始日排序；開始日到截止日畫成長條，以季為刻度。</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">部門｜專案時間軸</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M8 12h12M5 18h10"/></svg>甘特圖</span></div>
+            <p><span class="k">看什麼</span>一個專案一組，底下是它的任務、例行與子任務，標出里程碑（Milestone，專案裡要抓的重要日期）和今天；沒填開始日或截止日的工作不會畫出長條。</p>
+            <p><span class="k">怎麼排</span>依上層工作項目分組、照開始日排序，以月為刻度。</p></div>
           <div class="card"><div class="card-h"><span class="card-t">部門｜本季專案</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18"/></svg>列表</span></div>
             <p><span class="k">看什麼</span>這一季的大專案與進度（類型＝專案、季度＝本季）。</p>
             <p><span class="k">怎麼排</span>依組別分組，先排優先級、再排截止日。</p></div>
           <div class="card"><div class="card-h"><span class="card-t">部門｜兩週內到期</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18"/></svg>列表</span></div>
-            <p><span class="k">看什麼</span>兩週內要交、還沒完成的，已經過期的也在這裡；子任務也一張一張列出。</p>
+            <p><span class="k">看什麼</span>兩週內要交、還沒完成的，已經過期的也在這裡；做完交付、等提出的人確認的（狀態是待確認）不在這裡，到「部門｜等待中」看；子任務也一張一張列出。</p>
             <p><span class="k">怎麼排</span>給會前會用：依組別分組，部門共同在最上面；每組先排截止日、再排優先級。</p></div>
+          <div class="card"><div class="card-h"><span class="card-t">部門｜等待中</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18"/></svg>列表</span></div>
+            <p><span class="k">看什麼</span>在等別人回覆或確認的工作項目：狀態是等待中（卡住了，在等別人回覆、審核或資料）或待確認（做完交付了，等提出的人確認）；子任務也一張一張列出。</p>
+            <p><span class="k">怎麼排</span>依負責人分組，最久沒更新的在最上面，一眼看出哪些工作最久沒人動；狀態欄看得出是等待中還是待確認。</p></div>
           <div class="card"><div class="card-h"><span class="card-t">部門｜工作紀錄</span><span class="lay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18"/></svg>列表</span></div>
             <p><span class="k">看什麼</span>每個人多久更新一次，不含已取消；子任務也一張一張列出。</p>
             <p><span class="k">怎麼排</span>依負責人分組，最近更新的在最上面；可以匯出（第 8 節）。</p></div>
@@ -1106,12 +1119,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
                 <tr><td class="c-key">標題</td><td data-label="填什麼">做什麼＋對象，例：年終活動頁改版</td><td data-label="必填">是</td></tr>
                 <tr><td class="c-key">類型</td><td data-label="填什麼">專案／任務／例行／子任務</td><td data-label="必填">是</td></tr>
                 <tr><td class="c-key">組別</td><td data-label="填什麼">部門共同／第一組／第二組／第三組</td><td data-label="必填">是</td></tr>
-                <tr><td class="c-key">負責人</td><td data-label="填什麼">一位</td><td data-label="必填">是</td></tr>
-                <tr><td class="c-key">狀態</td><td data-label="填什麼">待辦事項／進行中／等待中／已完成／已暫停／已取消（5.3）</td><td data-label="必填">是</td></tr>
+                <tr><td class="c-key">負責人</td><td data-label="填什麼">一位</td><td data-label="必填">是（開給別人的單沒指定人時先空著，由小組長指派）</td></tr>
+                <tr><td class="c-key">狀態</td><td data-label="填什麼">待辦事項／進行中／等待中／待確認／已完成／已暫停／已取消（5.3）</td><td data-label="必填">是</td></tr>
                 <tr><td class="c-key">優先級</td><td data-label="填什麼">緊急／高／中／低（看板照這個順序排）</td><td data-label="必填">是</td></tr>
-                <tr><td class="c-key">開始日</td><td data-label="填什麼">開始動手的日期</td><td data-label="必填">專案、任務、子任務</td></tr>
-                <tr><td class="c-key">截止日</td><td data-label="填什麼">要交付或完成的日期</td><td data-label="必填">是（例行填這一期的）</td></tr>
-                <tr><td class="c-key">季度</td><td data-label="填什麼">截止日所在的季，例：<span class="nw">2026 Q4</span>（右側「Projects」區塊按「Show more project fields」）</td><td data-label="必填">是</td></tr>
+                <tr><td class="c-key">開始日</td><td data-label="填什麼">開始動手的日期</td><td data-label="必填">專案、任務、子任務（開給別人的單，提出的人沒說就先空著，由負責人補上）</td></tr>
+                <tr><td class="c-key">截止日</td><td data-label="填什麼">要交付或完成的日期</td><td data-label="必填">是（例行工作填這一期的；開給別人的單，提出的人沒說就先空著，由負責人補上）</td></tr>
+                <tr><td class="c-key">季度</td><td data-label="填什麼">截止日所在的季，例：<span class="nw">2026 Q4</span>（右側「Projects」區塊按「Show more project fields」）</td><td data-label="必填">是（跟著截止日；沒有截止日就先空著）</td></tr>
                 <tr><td class="c-key">近況</td><td data-label="填什麼">一句話，照「MM/DD 做了什麼／接下來」的格式，<span class="nw">50 字內</span>，卡片上直接看得到</td><td data-label="必填">開始以後</td></tr>
                 <tr><td class="c-key">子任務進度</td><td data-label="填什麼">子任務完成幾個，自動計算</td><td data-label="必填">自動</td></tr>
                 <tr><td class="c-key">背景目的</td><td data-label="填什麼">為什麼做、要達成什麼（寫在工作項目內文）</td><td data-label="必填">專案</td></tr>
@@ -1136,10 +1149,11 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
               <tbody>
                 <tr><td class="c-key">待辦事項</td><td data-label="意思">排好了，還沒開始</td><td data-label="什麼時候改">新增時自動</td></tr>
                 <tr><td class="c-key">進行中</td><td data-label="意思">正在做</td><td data-label="什麼時候改">開始動手；關閉的工作項目重新打開時自動</td></tr>
-                <tr><td class="c-key">等待中</td><td data-label="意思">卡住了，在等別人回覆、審核或資料</td><td data-label="什麼時候改">近況寫明在等誰、等什麼</td></tr>
-                <tr><td class="c-key">已完成</td><td data-label="意思">做完並交付</td><td data-label="什麼時候改">做完時改成已完成，工作項目會自動關閉；直接關閉工作項目，狀態也會自動變成已完成</td></tr>
+                <tr><td class="c-key">等待中</td><td data-label="意思">卡住了，在等別人回覆、審核或資料</td><td data-label="什麼時候改">近況寫明在等誰、等什麼；在等同事或某一組時，也在那張工作項目留言 @ 對方（9.9）</td></tr>
+                <tr><td class="c-key">待確認</td><td data-label="意思">做完交付了，等提出的人確認</td><td data-label="什麼時候改">別人開給你的工作，做完交付後先改成待確認（9.9）；其他在等回覆、審核或資料的，用等待中</td></tr>
+                <tr><td class="c-key">已完成</td><td data-label="意思">做完並交付</td><td data-label="什麼時候改">做完時改成已完成，工作項目會自動關閉；直接關閉工作項目，狀態也會自動變成已完成。別人開給你的工作，提出的人確認過才改成已完成（9.9）</td></tr>
                 <tr><td class="c-key">已暫停</td><td data-label="意思">先停下，之後可能再做</td><td data-label="什麼時候改">手動；近況寫原因</td></tr>
-                <tr><td class="c-key">已取消</td><td data-label="意思">不做了</td><td data-label="什麼時候改">先用「Close as not planned」關閉，等狀態自動變成已完成之後，再改成已取消</td></tr>
+                <tr><td class="c-key">已取消</td><td data-label="意思">不做了</td><td data-label="什麼時候改">先留一則寫明原因的留言，再用「Close as not planned」關閉，等狀態自動變成已完成之後，再改成已取消</td></tr>
               </tbody>
             </table>
           </div>
@@ -1157,7 +1171,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
         </div>
         <aside class="warn">
           <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-          <p><b>不做了要兩步，順序不能反</b>：先用「Close as not planned」（GitHub 以「不做了」關閉的方式）關閉，等狀態自動變成已完成，再改成已取消。太早改，會被看板蓋回已完成。</p>
+          <p><b>不做了，先留原因再走兩步，順序不能反</b>：先留一則寫明原因的留言；再用「Close as not planned」（GitHub 以「不做了」關閉的方式）關閉，等狀態自動變成已完成，再改成已取消。太早改，會被看板蓋回已完成。</p>
         </aside>
       </section>
 
@@ -1211,7 +1225,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
           <li><span class="st-n">2</span><div><p class="st-t">選一張表單</p><p>新增專案、新增任務、新增例行工作、新增子任務。表單會自動帶上類型。子任務建議從上層的頁面開（第 6 步）。</p></div></li>
           <li><span class="st-n">3</span><div><p class="st-t">填內文</p><p>必填只有兩格：新增專案的「背景目的」、新增例行工作的「週期」（例：每週二）。其他格子有就填；近況可以等開始做了再補（第 7 節）。</p></div></li>
           <li><span class="st-n">4</span><div><p class="st-t">送出</p><p>工作項目會自動放上看板，狀態是「待辦事項」。</p></div></li>
-          <li><span class="st-n">5</span><div><p class="st-t">在右側把欄位填好</p><p>負責人（一位）、組別、優先級、開始日、截止日。例行工作不用填開始日，截止日填這一期要交的日期；「季度」填截止日所在的季（例：<span class="nw">2026 Q4</span>）：在右側「Projects」區塊、看板名稱底下按「Show more project fields」，季度就會出現，點它選一季。</p></div></li>
+          <li><span class="st-n">5</span><div><p class="st-t">在右側把欄位填好</p><p>負責人（一位；開給別人的單沒指定人時先空著，由小組長指派）、組別、優先級、開始日、截止日。例行工作不用填開始日，截止日填這一期要交的日期；開給別人的單，開始日、截止日還不知道就先空著，由負責人補上。「季度」填截止日所在的季（例：<span class="nw">2026 Q4</span>），還沒有截止日就先空著：在右側「Projects」區塊、看板名稱底下按「Show more project fields」，季度就會出現，點它選一季。</p></div></li>
           <li><span class="st-n">6</span><div><p class="st-t">專案要拆步驟，就開子任務</p><p>在專案的頁面按「Create sub-issue」（建立子任務），子任務會掛在專案底下；子任務的組別跟專案一樣。已經從「New issue」開好的子任務，到專案頁按「Create sub-issue」旁的箭頭（View more sub-issue options），選「Add existing issue」把它掛上去。</p></div></li>
         </ol>
 
@@ -1260,7 +1274,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
         </div>
         <aside class="note">
           <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-          <p>交給 AI 開更省事：AI 會一次把類型、組別、負責人、優先級、日期、季度與內文填好（第 9 節）。</p>
+          <p>交給 AI 開更省事：AI 會一次把類型、組別、負責人、優先級、日期、季度與內文填好（第 9 節）；開給別人的單，提出的人沒說的先空著。</p>
         </aside>
       </section>
 
@@ -1388,7 +1402,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
           <li><a href="#s9-6"><span class="sub-n">9.6</span>怎麼跟 AI 說</a></li>
           <li><a href="#s9-7"><span class="sub-n">9.7</span>AI 會做什麼</a></li>
           <li><a href="#s9-8"><span class="sub-n">9.8</span>怎麼確認 AI 做對了</a></li>
-          <li><a href="#s9-9"><span class="sub-n">9.9</span>注意</a></li>
+          <li><a href="#s9-9"><span class="sub-n">9.9</span>常用說法、交付確認、里程碑</a></li>
+          <li><a href="#s9-10"><span class="sub-n">9.10</span>注意</a></li>
         </ol>
 
         <h3 class="sub" id="s9-1"><span class="sub-n">9.1</span><span>AI 讀的手冊在哪裡</span></h3>
@@ -1481,10 +1496,62 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
         <h3 class="sub" id="s9-8"><span class="sub-n">9.8</span><span>怎麼確認 AI 做對了</span></h3>
         <p>打開那張卡，看最新的進度留言與近況；再到「我的｜看板」，看卡片有沒有在對的狀態欄。</p>
 
-        <h3 class="sub" id="s9-9"><span class="sub-n">9.9</span><span>注意</span></h3>
+        <h3 class="sub" id="s9-9"><span class="sub-n">9.9</span><span>常用說法、交付確認、里程碑</span></h3>
+        <p class="keep-next"><b>常用說法。</b>工作不一定是自己開給自己。你的 AI 也能幫你把工作交給同事、等同事回覆、請提出的人確認。先認得幾個名詞：</p>
+        <ul class="dots">
+          <li><b>#123</b>：工作項目的編號，「#123」就是編號 123 的那一張。</li>
+          <li><b>@ 某某</b>：GitHub 的提及功能。在留言裡 @ 對方的 GitHub 帳號，他會收到通知。</li>
+          <li><b>提出的人</b>：開這張工作項目的人。</li>
+          <li><b>主管與小組長</b>：組織的擁有者，只有他們能替已經開好的工作項目指派或換負責人（決定這張由誰負責）；你自己開、還沒有負責人的，可以請 AI 把負責人設成你自己。</li>
+        </ul>
+        <p class="keep-next">下面十句最常用，AI 聽到就照右欄做：</p>
+        <div class="tbl-scroll">
+          <table class="tbl tbl-resp">
+            <colgroup><col style="width:38%"><col style="width:62%"></colgroup>
+            <thead><tr><th>你跟 AI 說</th><th>AI 做什麼</th></tr></thead>
+            <tbody>
+              <tr><td class="c-key">「開工」</td><td data-label="AI 做什麼">列出今天要看的工作：你負責、已經逾期、<span class="nw">7 天</span>內到期或還沒有截止日的（做完交付、等提出的人確認的不列）；別人在等你回覆或確認的（對方留了「等待」或「交付」的留言 @ 你或你所在的組，不限天數，等最久的在最上面）；最近 <span class="nw">7 天</span>別人 @ 你或你所在的組的（在你負責的工作上 @ 你的也算）；主管與小組長還會多看到沒有負責人的。只看，不改任何東西。</td></tr>
+              <tr><td class="c-key">「更新 #123 的進度」</td><td data-label="AI 做什麼">照第 7 節的三件事：留進度留言、改近況、狀態有變就改狀態。要改成待確認，AI 會照下面「#123 做完了」那一列做（留交付留言 @ 提出的人）；要改成等待中（在等同事或某一組），照下面「#123 在等某某」那一列做（留一則開頭是「<b>等待 MM/DD</b>」的留言 @ 對方）。</td></tr>
+              <tr><td class="c-key">「幫我開一張給某某（或某組）：要做什麼、為什麼、什麼時候要」</td><td data-label="AI 做什麼">先把標題、背景目的、範圍與交付物擬好給你看，你同意了才開。開始日、截止日你或訊息裡有說才填，沒說就先空著，由負責人補上；沒指定人就先不填負責人，由小組長指派。</td></tr>
+              <tr><td class="c-key">「回覆 #123：……」</td><td data-label="AI 做什麼">在那張工作項目留言並 @ 對方；只留言，不改欄位與狀態。</td></tr>
+              <tr><td class="c-key">「#123 在等某某：等什麼」</td><td data-label="AI 做什麼">狀態改成等待中，近況寫等誰、等什麼，並留一則開頭是「<b>等待 MM/DD</b>」的留言 @ 對方，說清楚要他做什麼；對方跟自己的 AI 說「開工」時，就會看到這張。</td></tr>
+              <tr><td class="c-key">「#123 做完了，請某某確認，成果在……」</td><td data-label="AI 做什麼">別人開給你的工作：留一則交付留言 @ 提出的人，狀態改成待確認（下面的四步）。</td></tr>
+              <tr><td class="c-key">「#123 沒問題」／「#123 要改：……」</td><td data-label="AI 做什麼">提出的人在負責人交付之後用：沒問題就留言確認、狀態改成已完成；要改就留言 @ 負責人寫要改什麼、狀態改成進行中。還沒交付時，AI 不改狀態。</td></tr>
+              <tr><td class="c-key">「#123 交給某某」</td><td data-label="AI 做什麼">主管與小組長用：把負責人設成某某，狀態設成待辦事項（或照他說的狀態）。</td></tr>
+              <tr><td class="c-key">「#123 不做了，因為……」</td><td data-label="AI 做什麼">先留一則寫明原因的留言（別人開給你的，留言 @ 提出的人；你開給別人的，@ 負責人），再用「不做了」的兩步關閉並改成已取消（5.3）。</td></tr>
+              <tr><td class="c-key">「#123 開下一期」</td><td data-label="AI 做什麼">例行工作做完以後用：AI 照這一期擬好下一期（類型、組別、優先級、負責人、標題與內文照抄，截止日照內文寫的週期往後推），給你看，你同意了才開。例行工作改成已完成之後，AI 也會主動問你要不要開下一期。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="keep-next"><b>交付確認四步。</b>別人開給你的工作做完了，不要直接改成已完成，先請開這張的人確認：</p>
+        <ol class="steps">
+          <li><span class="st-n">1</span><div><p class="st-t">你跟 AI 說做完了</p><p>例：「#123 做完了，請某某確認，成果在……」。</p></div></li>
+          <li><span class="st-n">2</span><div><p class="st-t">AI 留一則交付留言</p><p>寫「<b>交付 MM/DD</b>：做了什麼、在哪裡看（連結）」，並 @ 提出的人請他確認；他跟自己的 AI 說「開工」時，就會看到這張。</p></div></li>
+          <li><span class="st-n">3</span><div><p class="st-t">AI 把狀態改成待確認</p><p>近況寫「MM/DD 已交付，等某某確認」。</p></div></li>
+          <li><span class="st-n">4</span><div><p class="st-t">提出的人確認</p><p>負責人交付之後，他跟自己的 AI 說「#123 沒問題」，AI 留言「<b>確認 MM/DD</b>：沒問題」，並把狀態改成已完成；他說「#123 要改：……」，AI 留言 @ 負責人寫要改什麼，把狀態改成進行中，近況寫「MM/DD 提出的人要求修改：……」。</p></div></li>
+        </ol>
+        <aside class="note">
+          <svg class="c-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p>AI 不替提出的人判斷：他沒開口說「沒問題」或「要改」，這張就不會被改成已完成。負責人還沒交付時，他說這兩句，AI 也不改狀態，要改的地方只留言 @ 負責人。自己開給自己的工作照舊，做完直接改成已完成。</p>
+        </aside>
+
+        <p class="keep-next"><b>里程碑。</b>里程碑（Milestone，專案裡要抓的重要日期，例如設計定稿、上線）會標在「部門｜專案時間軸」上。請 AI 幫你建立、掛上就好：</p>
+        <p class="says-h keep-next">例如這樣說：</p>
+        <ul class="says">
+          <li>幫「年終活動頁改版」建一個里程碑「設計定稿」，日期 <span class="nw">12/20</span></li>
+          <li>把 #123 掛到「年終活動頁改版｜設計定稿」</li>
+        </ul>
+        <ul class="dots">
+          <li>里程碑的名稱寫成「專案標題｜里程碑」，例：年終活動頁改版｜設計定稿。</li>
+          <li>一張工作項目只能掛一個里程碑。</li>
+          <li>專案底下的工作要填開始日與截止日，才會畫在專案時間軸上；沒填的不會出現長條。</li>
+        </ul>
+
+        <h3 class="sub" id="s9-10"><span class="sub-n">9.10</span><span>注意</span></h3>
         <ul class="dots">
           <li>AI 用你的帳號改，看板上記錄的是你。</li>
-          <li>只請 AI 改自己負責的卡。</li>
+          <li>只請 AI 改自己負責的卡。例外有三種：回覆別人的卡（只留言）、確認或要求修改你開給別人的卡、指派負責人（主管與小組長；你自己開、還沒有負責人的卡，也可以設成你自己，9.9）。</li>
         </ul>
       </section>
 
@@ -1493,7 +1560,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--ink-1); outline
         <h2 class="sec-h"><span class="sec-n">10</span><span>常見問題</span></h2>
         <div class="faq">
           <div class="faq-i"><p class="faq-q">卡片不見了？</p><div class="faq-a"><p>看板版面只顯示 <span class="nw">14 天</span>內完成的卡片；更早完成的，在列表與搜尋裡找得到。部門與各組的看板也不放子任務，子任務的進度看專案卡片上的子任務進度，或到「部門｜列表」與「我的」分頁看。</p></div></div>
-          <div class="faq-i"><p class="faq-q">改錯了怎麼辦？</p><div class="faq-a"><p>直接改回正確的值就好。卡片有歷程：工作項目會自動記錄修改的經過，打開工作項目就看得到。開錯的工作項目不要刪，照「不做了」的兩步關閉並改成已取消（5.3）。</p></div></div>
+          <div class="faq-i"><p class="faq-q">改錯了怎麼辦？</p><div class="faq-a"><p>直接改回正確的值就好。卡片有歷程：工作項目會自動記錄修改的經過，打開工作項目就看得到。開錯的工作項目不要刪，照「不做了」的做法關閉並改成已取消（5.3）。</p></div></div>
           <div class="faq-i"><p class="faq-q">不小心按了 Save view？</p><div class="faq-a"><p>通知看板管理者，請他把這個分頁的排法改回來。</p></div></div>
           <div class="faq-i"><p class="faq-q">狀態改了，又變回「待辦事項」？</p><div class="faq-a"><p>看板流程晚一步：剛放上看板的工作項目，看板會在幾秒內把狀態設成待辦事項，蓋掉更早改的值。等看到待辦事項之後，再改一次。</p></div></div>
           <div class="faq-i"><p class="faq-q">改成「已取消」，又變回「已完成」？</p><div class="faq-a"><p>關閉之後，看板會在幾秒內把狀態改成已完成。等看到已完成之後，再改一次已取消。</p></div></div>

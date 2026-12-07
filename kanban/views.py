@@ -25,7 +25,7 @@ from .report import Report
 DEFAULT_VIEW_NAME = "View 1"  # 新看板一開始就有的那個分頁
 LAYOUT_ENUM = {"BOARD": "BOARD_LAYOUT", "TABLE": "TABLE_LAYOUT", "ROADMAP": "ROADMAP_LAYOUT"}
 
-# 網頁步驟清單的第一行與最後一步（最後一步的寫法是規格訂的）。
+# 網頁步驟清單的第一行與最後一步（最後一步的寫法是固定的）。
 WEB_ONLY_NOTE = "以下只能在網頁上設定，程式檢查不到；已經做過的不用再做。"
 SAVE_STEP = "每個分頁設好後按「Save changes」存成大家的預設。"
 
@@ -286,13 +286,14 @@ def _hand_added(spec: ViewSpec) -> list[str]:
 
 
 # 設定檔 manual 的每個鍵寫成哪一句（值是設定檔給的名稱，可以是一個或一串；show_hierarchy 的值是 true 或 false）；
-# 不認得的鍵不寫。
+# 不認得的鍵不寫。markers 是甘特圖 Markers 選單要勾的項目（例：Milestones，讓里程碑在時間軸上畫成直線）。
 _MANUAL_PHRASES = {
     "column_by": lambda value: f"欄位依 {_listed(value)}",
     "group_by": lambda value: f"橫列分組依 {_listed(value)}",
     "slice_by": lambda value: f"左側切片依 {_listed(value)}",
     "dates": lambda value: f"甘特圖日期：{' → '.join(_names(value))}",
     "zoom": lambda value: f"刻度：{_listed(value)}",
+    "markers": lambda value: f"標記：{_listed(value)}",
     "sort_by": lambda value: f"排序依 {_listed(value)}",
     "show_hierarchy": lambda value: "打開 Show hierarchy" if value else "關掉 Show hierarchy",
     "add_fields": lambda value: f"另外加欄位 {_listed(value)}",
@@ -315,7 +316,7 @@ def manual_steps(cfg: BoardConfig, project_url: str) -> list[str]:
     分頁那一行照 manual 的鍵在設定檔裡的順序寫；沒設（空的）與不認得的項目不寫，
     整個分頁沒有可寫的項目就不出現那一行。例外是 show_hierarchy（true 或 false）：true 寫成「打開 Show hierarchy」，
     false 寫成「關掉 Show hierarchy」（GitHub 新建的表格分頁預設是打開的，false 是請人去關掉）；這個鍵沒寫的分頁兩句都不出現。
-    project_url 是看板網址：規格訂的每一行都用不到它，先照規格的介面收著。
+    project_url 是看板網址：現有的每一行都用不到它，參數先收著。
     """
     steps = [WEB_ONLY_NOTE, *cfg.ui_steps]
     for spec in cfg.views:
